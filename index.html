@@ -18,9 +18,6 @@
   --logo-filter:none; --accent:#1d49c9; --on-accent:#ffffff; --warn-bg:#fff0bf; --warn-ink:#6a4700; --warn-line:#e5ab12; --bad:#b3261e; --ok:#14704a;
   --display:"Lalezar","Vazirmatn",Tahoma,sans-serif; --body:"Vazirmatn",Tahoma,system-ui,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#10161d; --dot:#27313d; --surface:#1a222c; --sunk:#222c38; --ink:#e8eef5; --muted:#9aabbd; --line:#303c4a;
-  --logo-filter:invert(1); --accent:#7d9dff; --on-accent:#0b1330; --warn-bg:#3d3010; --warn-ink:#ffda78; --warn-line:#8f6c12; --bad:#ff8a80; --ok:#6fd3a6; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#10161d; --dot:#27313d; --surface:#1a222c; --sunk:#222c38; --ink:#e8eef5; --muted:#9aabbd; --line:#303c4a;
   --logo-filter:invert(1); --accent:#7d9dff; --on-accent:#0b1330; --warn-bg:#3d3010; --warn-ink:#ffda78; --warn-line:#8f6c12; --bad:#ff8a80; --ok:#6fd3a6; color-scheme:dark}
@@ -115,14 +112,42 @@ img.cropped{position:absolute!important;max-width:none!important;max-height:none
 .crop button{background:#1a222c;color:#fff;border-color:#43505f}
 .crop button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .crop .row{justify-content:center}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.appbar .brand{border:0;background:none;padding:0;min-height:48px;gap:8px;min-width:0}
+.appbar .mark{height:40px} .appbar .word{height:13px} .appbar .brand b{font-size:1.1rem}
+.icon{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center}
+.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon .sun,:root[data-theme="dark"] .icon .moon{display:none}
+:root[data-theme="dark"] .icon .sun{display:block}
+.drawerwrap{position:fixed;inset:0;z-index:20;background:rgba(5,10,18,.6);direction:rtl;display:flex}
+.drawer{background:var(--surface);color:var(--ink);width:min(300px,82%);height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}
+.drawer button{border:0;text-align:right;font-weight:500;min-height:50px}
+.drawer button[aria-current="page"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.sort{margin-bottom:12px}
+.sort>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.options{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:6px;padding:4px}
+.options button{border:0;text-align:right}
+.options button[aria-pressed="true"]{background:var(--sunk);color:var(--accent);font-weight:700}
+.colorhead{display:flex;align-items:center;gap:8px;margin:18px 0 10px}
+.swatch{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid var(--muted);flex:none}
+.foot{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:28px;font-size:.9rem}
+.contact{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:4px 6px 4px 14px}
+.contact svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.contact a{color:var(--accent);direction:ltr;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
+.contact button{min-height:32px;padding:0 10px;font-size:.8rem;border-radius:20px}
 </style>
 
 </head>
 <body>
 <div id="app">
-  <h1 class="brand" id="brandBar" aria-label="vayura64" style="justify-content:center;margin-bottom:14px" hidden><span class="mark"></span><span class="word"></span><b>64</b></h1>
+  <header class="appbar">
+    <button class="icon" id="menuBtn" aria-label="فهرست"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <button class="brand" id="brandBar" aria-label="vayura64، رفتن به صفحه‌ی اصلی"><span class="mark"></span><span class="word"></span><b>64</b></button>
+    <button class="icon" id="themeBtn" aria-label="حالت شب"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+  </header>
   <div class="search" id="searchBox" hidden><input id="q" type="search" placeholder="جست‌وجو: سوپرا یا Supra" aria-label="جست‌وجو در کلکسیون" autocomplete="off"></div>
   <main id="main"><div class="splash" role="img" aria-label="vayura64"><span class="mark"></span><span class="word"></span><b>64</b></div></main>
+  <footer class="foot"><span class="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>تلگرام:</span><a id="tgLink" href="https://t.me/mzrbks" target="_blank" rel="noopener">@mzrbks</a><button type="button" id="tgCopy">کپی</button></span></footer>
 </div>
 <nav class="tabs" aria-label="بخش‌ها">
   <button id="tabHome">کلکسیون</button>
@@ -134,7 +159,28 @@ img.cropped{position:absolute!important;max-width:none!important;max-height:none
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
-const S = { brands: [], cars: [], goals: [], loaded: {}, db: null, assets: null, route: "home", q: "", urls: {} };
+const S = { brands: [], cars: [], goals: [], loaded: {}, db: null, assets: null, route: "home", q: "", urls: {}, sort: "", sortOpen: false };
+
+/* ---------- theme: light unless the moon button was pressed ---------- */
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  $("#themeBtn").setAttribute("aria-label", t === "dark" ? "حالت روز" : "حالت شب");
+  const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "dark" ? "#10161d" : "#ffffff";
+}
+const saved = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+const keep = (key, v) => { try { localStorage.setItem(key, v); } catch (e) {} };
+let theme = saved("vayura-theme") === "dark" ? "dark" : "light";
+setTheme(theme);
+$("#themeBtn").onclick = () => { theme = theme === "dark" ? "light" : "dark"; keep("vayura-theme", theme); setTheme(theme); };
+
+/* Groups and channels shown in their own section: { title, id (without @), kind } */
+const CHANNELS = [];
+async function copyText(text, el) {
+  try { await navigator.clipboard.writeText(text); toast("کپی شد: \u2066" + text + "\u2069"); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("متن انتخاب شد؛ از منوی گوشی «کپی» را بزن."); }
+}
+$("#tgCopy").onclick = () => copyText("@mzrbks", $("#tgLink"));
+S.sort = saved("vayura-sort") || "";
 
 /* ---------- helpers ---------- */
 function h(tag, props, ...kids) {
@@ -190,6 +236,16 @@ function search(q) {
   const qs = words(q);
   return S.cars.filter(c => { const hay = words([c.name, brandName(c.brandId), c.series, c.color, c.year, c.description].join(" ")); return qs.every(t => hay.some(w => hit(t, w))); });
 }
+/* ---------- colours: from the colour field first, then the description, then the name ---------- */
+const COLORS = [["قرمز","#d32f2f","قرمز|سرخ|زرشکی|red"],["نارنجی","#f57c00","نارنجی|orange"],["زرد","#fbc02d","زرد|لیمویی|yellow"],["سبز","#388e3c","سبز|یشمی|green"],["آبی","#1976d2","آبی|سرمه‌ای|سورمه‌ای|فیروزه‌ای|blue"],["بنفش","#7b1fa2","بنفش|یاسی|purple"],["صورتی","#ec6a9c","صورتی|سرخابی|pink"],["قهوه‌ای","#795548","قهوه‌ای|brown"],["کرم","#e3cfa4","کرمی|بژ|beige|cream"],["طلایی","#c9a227","طلایی|گلد|gold|golden"],["نقره‌ای","#b8c0c8","نقره‌ای|نقرای|سیلور|silver"],["طوسی","#78828c","طوسی|خاکستری|دودی|نوک‌مدادی|gray|grey"],["سفید","#ffffff","سفید|white"],["مشکی","#111111","مشکی|سیاه|black"]]
+  .map(([name, hex, list], rank) => ({ name, hex, rank, re: new RegExp("^(?:" + list.split("|").map(norm).join("|") + ")(?:رنگ)?(?:ه|ش|شو|شه|ی|یه|اش|ها|هه|رو|و|تر|ای)?$") }));
+function colorIn(text) {
+  const t = norm(text).replace(/(نقره|قهوه|سرمه|سورمه|فیروزه) ای/g, "$1ای").replace(/نوک مدادی/g, "نوکمدادی");
+  for (const w of t.split(" ")) { const c = COLORS.find(c => c.re.test(w)); if (c) return c; }
+  return null;
+}
+const colorOf = c => colorIn(c.color) || colorIn(c.description) || colorIn(c.name);
+
 /* 2 = same name and brand, 1 = similar name, 0 = different */
 function likeness(a, b) {
   const x = words(a.name), y = words(b.name);
@@ -207,7 +263,18 @@ function duplicates(item, skipId) {
 /* ---------- navigation ---------- */
 function go(route) { closeLayer(); S.route = route; try { location.hash = route; } catch (e) {} render(); window.scrollTo(0,0); }
 window.addEventListener("hashchange", () => { const r = location.hash.slice(1) || "home"; if (r !== S.route) { closeLayer(); S.route = r; render(); } });
-$("#tabHome").onclick = () => { S.q = ""; $("#q").value = ""; go("home"); };
+const goHome = () => { S.q = ""; $("#q").value = ""; go("home"); };
+$("#tabHome").onclick = goHome;
+$("#brandBar").onclick = goHome;
+$("#menuBtn").onclick = openMenu;
+function openMenu() {
+  if (busy) return;
+  const item = (text, route) => h("button", { type: "button", "aria-current": S.route === route ? "page" : null, onclick: route === "home" ? goHome : () => { S.sortOpen = false; go(route); } }, text);
+  const wrap = h("div", { class: "drawerwrap", onclick: e => { if (e.target === wrap) closeLayer(); } },
+    h("nav", { class: "drawer", "aria-label": "فهرست" }, h("div", { class: "top" }, h("h2", {}, "فهرست"), h("button", { type: "button", onclick: closeLayer }, "بستن")),
+      item("صفحه اصلی", "home"), item("همه‌ی ماکت‌ها", "all"), item("معرفی گپ و کانال", "channels"), item("تنظیمات فنی", "tools")));
+  $("#layer").replaceChildren(wrap);
+}
 $("#tabGoals").onclick = () => go("goals");
 $("#q").addEventListener("input", e => { S.q = e.target.value; render(); });
 
@@ -225,9 +292,10 @@ function pic(id, alt, fallback, extra, crop) {
   else box.append(fallback || "بدون عکس");
   return box;
 }
-function carCard(c) {
+function carCard(c, details) {
   return h("button", { class: "card", onclick: () => go("car-" + c.id) }, pic((c.photos || [])[0], c.name, null, null, cropOf(c, (c.photos || [])[0])),
-    h("div", { class: "meta" }, h("strong", { dir: "auto" }, c.name), h("small", {}, brandName(c.brandId))));
+    h("div", { class: "meta" }, h("strong", { dir: "auto" }, c.name), h("small", {}, brandName(c.brandId)),
+      details === true && h("small", {}, c.price != null ? money(c.price) : "قیمت ثبت نشده")));
 }
 const emptyBox = (text, label, fn) => h("div", { class: "empty" }, h("div", {}, text), label && h("button", { class: "primary", onclick: fn }, label));
 const head = (title, ...actions) => h("div", { class: "top" }, h("h1", { dir: "auto" }, title), h("div", { class: "row" }, actions));
@@ -236,7 +304,7 @@ function viewHome() {
   if (S.q.trim()) {
     const r = search(S.q);
     return [h("h2", { class: "top" }, r.length ? fa(r.length) + " ماشین پیدا شد" : "نتیجه‌ای نبود"),
-      r.length ? h("div", { class: "grid" }, r.map(carCard)) : emptyBox("ماشینی با این نام در کلکسیون نیست. املای دیگرش را هم امتحان کن.")];
+      r.length ? h("div", { class: "grid" }, r.map(c => carCard(c))) : emptyBox("ماشینی با این نام در کلکسیون نیست. املای دیگرش را هم امتحان کن.")];
   }
   const spent = S.cars.reduce((t,c) => t + (c.price || 0), 0);
   return [
@@ -248,8 +316,46 @@ function viewHome() {
         b.photo ? pic(b.photo, b.name, null, "brandpic", b.crop) : pic(cover && cover.photos[0], b.name, h("span", { class: "initial" }, [...b.name][0].toUpperCase()), null, cover && cropOf(cover, cover.photos[0])),
         h("div", { class: "meta" }, h("strong", { dir: "auto" }, b.name), h("small", {}, fa(mine.length) + " ماشین")));
     })) : emptyBox("هنوز برندی ثبت نشده. اولین برند کلکسیونت را اضافه کن.", "افزودن برند", () => brandForm()),
-    window.localTools && window.localTools()
+    window.localInstall && window.localInstall()
   ];
+}
+const SORTS = [["cheap", "ارزان‌ترین به گران‌ترین"], ["costly", "گران‌ترین به ارزان‌ترین"], ["name", "بر اساس حروف الفبا"], ["color", "بر اساس رنگ‌بندی"]];
+function sortedCars(how) {
+  const list = [...S.cars], abc = new Intl.Collator(["fa", "en"], { numeric: true, sensitivity: "base" });
+  const byName = (a, b) => abc.compare(a.name, b.name);
+  /* cars without a price stay at the end in both directions */
+  const byPrice = dir => (a, b) => (a.price == null) - (b.price == null) || (a.price == null ? 0 : dir * (a.price - b.price)) || byName(a, b);
+  if (how === "cheap") list.sort(byPrice(1));
+  if (how === "costly") list.sort(byPrice(-1));
+  if (how === "name") list.sort(byName);
+  if (how === "color") { const rank = c => (colorOf(c) || { rank: 99 }).rank; list.sort((a, b) => rank(a) - rank(b) || byName(a, b)); }
+  return list;
+}
+function viewAll() {
+  const current = SORTS.find(s => s[0] === S.sort);
+  const sorter = h("div", { class: "sort" },
+    h("button", { type: "button", id: "sortBtn", "aria-expanded": String(S.sortOpen), onclick: () => { S.sortOpen = !S.sortOpen; render(); } }, h("span", {}, current ? "مرتب‌سازی: " + current[1] : "مرتب‌سازی"), h("span", { "aria-hidden": "true" }, S.sortOpen ? "▴" : "▾")),
+    S.sortOpen && h("div", { class: "options" }, SORTS.map(([key, label]) => h("button", { type: "button", "aria-pressed": String(S.sort === key), onclick: () => { S.sort = key; S.sortOpen = false; keep("vayura-sort", key); render(); } }, label))));
+  const list = sortedCars(S.sort), grid = cars => h("div", { class: "grid" }, cars.map(c => carCard(c, true)));
+  let body;
+  if (!list.length) body = emptyBox("هنوز ماکتی ثبت نکرده‌ای.", "افزودن ماشین", () => carForm());
+  else if (S.sort === "color") body = [...COLORS, null].map(col => {
+    const group = list.filter(c => colorOf(c) === col);
+    return group.length > 0 && [h("h3", { class: "colorhead" }, col && h("span", { class: "swatch", style: "background:" + col.hex }), (col ? col.name : "رنگ نامشخص") + " (" + fa(group.length) + ")"), grid(group)];
+  });
+  else body = grid(list);
+  return [head("همه‌ی ماکت‌ها"), h("div", { class: "stats" }, h("span", {}, "تعداد: ", h("b", {}, fa(list.length)))), list.length > 1 && sorter, body];
+}
+function viewChannels() {
+  return [head("معرفی گپ و کانال"), CHANNELS.length ? CHANNELS.map(ch => {
+    const link = h("a", { href: "https://t.me/" + ch.id, target: "_blank", rel: "noopener" }, "@" + ch.id);
+    return h("div", { class: "panel row", style: "justify-content:space-between" }, h("div", {}, h("strong", { dir: "auto" }, ch.title), h("div", {}, ch.kind ? ch.kind + " · " : "", link)), h("button", { onclick: () => copyText("@" + ch.id, link) }, "کپی"));
+  }) : emptyBox("به‌زودی گپ‌ها و کانال‌ها اینجا معرفی می‌شوند.")];
+}
+function viewTools() {
+  const off = text => h("button", { type: "button", disabled: true }, text);
+  return [head("تنظیمات فنی"), h("div", {}, "پشتیبان‌گیری و بازیابی کلکسیون"),
+    window.localTools ? window.localTools() : [h("div", { class: "panel row" }, off("گرفتن فایل پشتیبان"), off("بازیابی از پشتیبان")), h("div", { class: "warn", style: "margin-top:12px" }, "این دو دکمه در نسخه‌ی نصبی (لینک GitHub) فعال هستند.")]];
 }
 function viewBrand(id) {
   const b = S.brands.find(x => x.id === id);
@@ -261,14 +367,14 @@ function viewBrand(id) {
     head(b.name, h("button", { onclick: () => brandForm(b) }, b.photo ? "ویرایش نام و عکس" : "افزودن عکس برند"),
       !used && h("button", { class: "danger", onclick: () => confirmBox("برند «" + b.name + "» حذف شود؟", async () => { await S.db.doc("brands/" + id).delete(); if (b.photo) await dropPhotos([b.photo], id); go("home"); }) }, "حذف برند"),
       h("button", { class: "primary", onclick: () => carForm({ brandId: id }) }, "افزودن ماشین")),
-    mine.length ? h("div", { class: "grid" }, mine.map(carCard)) : emptyBox("هنوز ماشینی از این برند ثبت نکرده‌ای.", "افزودن اولین ماشین", () => carForm({ brandId: id }))];
+    mine.length ? h("div", { class: "grid" }, mine.map(c => carCard(c))) : emptyBox("هنوز ماشینی از این برند ثبت نکرده‌ای.", "افزودن اولین ماشین", () => carForm({ brandId: id }))];
 }
 function viewCar(id) {
   const c = S.cars.find(x => x.id === id);
   if (!c) return [emptyBox("این ماشین پیدا نشد.", "بازگشت", () => go("home"))];
   const ph = c.photos || [];
   const slides = ph.map((p,i) => h("button", { "aria-label": "بزرگ‌نمایی عکس " + fa(i+1), onclick: () => lightbox(ph, i) }, fit(h("img", { src: src(p), alt: c.name + " - عکس " + fa(i+1) }), cropOf(c, p))));
-  const info = [["برند", brandName(c.brandId)], ["سری", c.series], ["رنگ", c.color], ["سال مدل", c.year && fa(c.year)], ["وضعیت", c.condition],
+  const info = [["برند", brandName(c.brandId)], ["سری", c.series], ["رنگ", c.color], ["رنگ‌بندی", (colorOf(c) || {}).name], ["سال مدل", c.year && fa(c.year)], ["وضعیت", c.condition],
     ["قیمت خرید", c.price != null && money(c.price)], ["تاریخ خرید", dateText(c.date)], ["تهیه از", c.source]];
   return [h("button", { class: "link", onclick: () => go("brand-" + c.brandId) }, "→ " + brandName(c.brandId)),
     head(c.name, h("button", { onclick: () => carForm(c) }, "ویرایش و عکس جدید"),
@@ -303,13 +409,12 @@ function viewGoals() {
 function render() {
   if (!S.db || !(S.loaded.brands && S.loaded.cars && S.loaded.goals)) return;
   const r = S.route, i = r.indexOf("-"), kind = i < 0 ? r : r.slice(0,i), id = r.slice(i+1);
-  $("#searchBox").hidden = kind === "goals" || kind === "car" || kind === "brand";
-  $("#brandBar").hidden = $("#searchBox").hidden;
-  const view = kind === "goals" ? viewGoals() : kind === "brand" ? viewBrand(id) : kind === "car" ? viewCar(id) : viewHome();
+  $("#searchBox").hidden = kind !== "home";
+  const view = kind === "all" ? viewAll() : kind === "channels" ? viewChannels() : kind === "tools" ? viewTools() : kind === "goals" ? viewGoals() : kind === "brand" ? viewBrand(id) : kind === "car" ? viewCar(id) : viewHome();
   const old = $(".gallery"), pos = old ? old.scrollLeft : 0;
-  $("#main").replaceChildren(...view.flat(2).filter(Boolean));
+  $("#main").replaceChildren(...view.flat(Infinity).filter(Boolean));
   if (old && $(".gallery")) $(".gallery").scrollLeft = pos;
-  $("#tabHome").setAttribute("aria-current", kind === "goals" ? "false" : "page");
+  $("#tabHome").setAttribute("aria-current", ["home", "brand", "car"].includes(kind) ? "page" : "false");
   $("#tabGoals").setAttribute("aria-current", kind === "goals" ? "page" : "false");
 }
 
@@ -331,10 +436,10 @@ function lightbox(ids, i) {
   $("#layer").replaceChildren(h("div", { class: "light" }, img, count, h("div", { class: "row" }, ids.length > 1 && h("button", { onclick: () => show(i-1) }, "قبلی"), h("button", { onclick: closeLayer }, "بستن"), ids.length > 1 && h("button", { onclick: () => show(i+1) }, "بعدی"))));
   show(i);
 }
-document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const c = $(".crop"); if (c) c.remove(); else closeLayer(); });
-function cropEditor(url, crop, done, whole) {
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const c = $(".crop .cancel"); if (c) c.click(); else closeLayer(); });
+function cropEditor(url, crop, done, whole, closed) {
   const probe = new Image();
-  probe.onerror = () => toast("این عکس باز نشد.");
+  probe.onerror = () => { toast("این عکس باز نشد."); if (closed) closed(); };
   probe.onload = () => {
     const r = probe.naturalWidth / probe.naturalHeight, F = 4 / 3;
     const cw = r > F ? r / F : 1, ch = r > F ? 1 : F / r, min = Math.min(1 / cw, 1 / ch), max = 5;
@@ -362,10 +467,11 @@ function cropEditor(url, crop, done, whole) {
     stage.onkeydown = e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (d) { e.preventDefault(); move(...d); } };
     const box = h("div", { class: "crop", role: "dialog", "aria-modal": "true", "aria-label": "تنظیم جای عکس" });
     const round = n => Math.round(n * 10000) / 10000;
+    const shut = () => { box.remove(); if (closed) closed(); };
     box.append(h("h2", {}, "تنظیم جای عکس"), h("div", {}, "عکس را بکش تا سوژه وسط خط‌چین‌ها بیفتد. با دو انگشت یا نوار پایین بزرگ و کوچکش کن. اگر کنار کادر خالی ماند، عکس را بزرگ‌تر کن."), stage,
       h("label", {}, "اندازه", slider),
       h("div", { class: "row" }, h("button", { type: "button", onclick: () => center(1) }, "پر کردن کادر"), h("button", { type: "button", onclick: () => center(min) }, "نمایش کل عکس")),
-      h("div", { class: "row" }, h("button", { type: "button", class: "primary", onclick: () => { done({ x: round(x), y: round(y), w: round(cw * z), h: round(ch * z) }); box.remove(); } }, "تأیید"), h("button", { type: "button", onclick: () => box.remove() }, "انصراف")));
+      h("div", { class: "row" }, h("button", { type: "button", class: "primary", onclick: () => { done({ x: round(x), y: round(y), w: round(cw * z), h: round(ch * z) }); shut(); } }, "تأیید"), h("button", { type: "button", class: "cancel", onclick: () => shut() }, "انصراف")));
     $("#layer").append(box);
     if (crop) { z = crop.w / cw; x = crop.x; y = crop.y; paint(); } else center(whole ? min : 1);
   };
@@ -400,7 +506,7 @@ function brandForm(b) {
   const file = h("input", { type: "file", accept: "image/*", id: "f-bphoto", onchange: async () => {
     const f = file.files[0]; file.value = ""; if (!f) return;
     reading = true; err.textContent = "";
-    try { const blob = await shrink(f); photo = { blob, preview: URL.createObjectURL(blob) }; draw(); }
+    try { const blob = await shrink(f); const item = { blob, preview: URL.createObjectURL(blob) }; photo = item; draw(); if (file.isConnected) cropEditor(item.preview, undefined, c => { item.crop = c; draw(); }, true); }
     catch (e) { err.textContent = "عکس خوانده نشد. فرمت JPG یا PNG انتخاب کن."; }
     reading = false;
   } });
@@ -450,12 +556,15 @@ function photoPicker(initial, error, crops) {
     i === 0 ? h("small", {}, "عکس اصلی") : h("button", { type: "button", onclick: () => { items.splice(i,1); items.unshift(p); draw(); } }, "اصلی شود"),
     h("button", { type: "button", class: "danger", onclick: () => { items.splice(i,1); draw(); } }, "برداشتن"))));
   const file = h("input", { type: "file", accept: "image/*", multiple: true, id: "f-photos", onchange: async () => {
-    const files = [...file.files]; file.value = ""; pending++;
+    const files = [...file.files]; file.value = ""; pending++; const added = [];
     for (const f of files) {
-      try { const blob = await shrink(f); items.push({ blob, preview: URL.createObjectURL(blob) }); draw(); }
+      try { const blob = await shrink(f); const item = { blob, preview: URL.createObjectURL(blob) }; items.push(item); added.push(item); draw(); }
       catch (e) { error.textContent = "عکس «" + f.name + "» خوانده نشد. فرمت JPG یا PNG انتخاب کن."; }
     }
     pending--;
+    /* open the position editor for each new photo, one after another */
+    const next = () => { const p = added.shift(); if (p && file.isConnected) cropEditor(p.preview, p.crop, c => { p.crop = c; draw(); }, false, next); };
+    next();
   } });
   draw();
   return { el: h("div", { class: "field" }, "عکس‌ها (از هر زاویه که می‌خواهی)", S.assets ? h("label", { class: "filebtn" }, "انتخاب عکس", file) : h("div", { class: "warn" }, "در این نما آپلود عکس در دسترس نیست."), grid),
@@ -524,6 +633,9 @@ function carForm(c, goal) {
   const source = input("f-source", c.source, { placeholder: "فروشگاه، پیج یا شخص" });
   const desc = h("textarea", { id: "f-desc", dir: "auto", maxlength: "3000" }, c.description || "");
   const btn = h("button", { class: "primary", type: "submit" }, "ذخیره‌ی ماشین");
+  const colorHint = h("div", { class: "row", role: "status", id: "colorHint" });
+  const showColor = () => { const col = colorOf({ color: color.value, description: desc.value, name: name.value }); colorHint.replaceChildren(...(col ? [h("span", { class: "swatch", style: "background:" + col.hex }), h("small", {}, "رنگ تشخیص‌داده‌شده برای مرتب‌سازی: " + col.name)] : [h("small", {}, "برای مرتب‌سازی رنگی، نام رنگ را در «رنگ» یا توضیحات بنویس.")])); };
+  [color, desc, name].forEach(el => el.addEventListener("input", showColor)); showColor();
   const check = () => { if (editing) return void (warn.hidden = true);
     const item = { name: name.value, brandId: brand.draft() };
     const m = item.name.trim() ? duplicates(item).filter(x => x.kind === "car").slice(0,4) : [];
@@ -552,7 +664,7 @@ function carForm(c, goal) {
     } catch (x) { busy = false; btn.disabled = false; btn.textContent = "ذخیره‌ی ماشین"; err.textContent = errText(x); }
   } }, field("نام ماشین", name), brand.el, warn, photos.el,
     h("div", { class: "two" }, field("سری", series), field("رنگ", color), field("سال مدل", year), field("وضعیت", cond)),
-    field("قیمت خرید (تومان)", price), priceHint, date.el, field("از کجا تهیه شد", source), field("توضیحات", desc), err, btn));
+    field("قیمت خرید (تومان)", price), priceHint, date.el, field("از کجا تهیه شد", source), field("توضیحات", desc), colorHint, err, btn));
   check();
 }
 

@@ -86,11 +86,14 @@
   }
   let installEvent = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; const b = document.getElementById("installBtn"); if (b) b.hidden = false; });
+  window.localInstall = () => {
+    const b = document.createElement("button"); b.textContent = "نصب برنامه"; b.id = "installBtn"; b.className = "primary"; b.style.cssText = "display:block;margin:16px auto 0"; b.hidden = !installEvent;
+    b.onclick = async () => { if (!installEvent) return; await installEvent.prompt(); installEvent = null; b.hidden = true; };
+    return b;
+  };
   window.localTools = () => {
     const box = document.createElement("div"); box.className = "panel row";
     const btn = (text, fn) => { const b = document.createElement("button"); b.textContent = text; b.onclick = fn; box.append(b); return b; };
-    const inst = btn("نصب برنامه", async () => { if (!installEvent) return; await installEvent.prompt(); installEvent = null; inst.hidden = true; });
-    inst.id = "installBtn"; inst.className = "primary"; inst.hidden = !installEvent;
     btn("گرفتن فایل پشتیبان", () => backup().catch(() => alert("ساخت فایل پشتیبان انجام نشد.")));
     const file = document.createElement("input"); file.type = "file"; file.accept = ".json,application/json"; file.hidden = true; file.id = "restoreFile";
     file.onchange = () => file.files[0] && restore(file.files[0]);
