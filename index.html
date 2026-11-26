@@ -99,6 +99,22 @@ label,.field{display:flex;flex-direction:column;gap:4px;font-weight:500;min-widt
 .splash{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18vh 0;direction:ltr}
 .splash .mark{height:140px} .splash .word{height:30px}
 .splash b{color:var(--accent);font-size:1.8rem;line-height:1}
+.thumb,.gallery button,.strip button,.mini{position:relative}
+.strip button{flex-basis:75px}
+.mini{display:block;flex:0 0 56px;width:56px;height:42px;overflow:hidden;border-radius:6px}
+.mini img{width:100%;height:100%;object-fit:cover}
+img.cropped{position:absolute!important;max-width:none!important;max-height:none!important;padding:0!important;object-fit:fill!important}
+.crop{position:fixed;inset:0;z-index:50;overflow-y:auto;background:#05080c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));direction:rtl;text-align:center}
+.stage{position:relative;flex:none;width:min(100%,520px,75vh);aspect-ratio:4/3;overflow:hidden;background:#fff;border-radius:10px;touch-action:none;cursor:grab;user-select:none}
+.stage img{pointer-events:none}
+.stage::before,.stage::after{content:"";position:absolute;z-index:1;pointer-events:none;mix-blend-mode:difference;opacity:.7}
+.stage::before{left:50%;top:0;bottom:0;border-left:1px dashed #fff}
+.stage::after{top:50%;left:0;right:0;border-top:1px dashed #fff}
+.crop label{width:min(100%,520px)}
+.crop input[type=range]{direction:ltr;background:none;border:0;padding:0}
+.crop button{background:#1a222c;color:#fff;border-color:#43505f}
+.crop button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.crop .row{justify-content:center}
 </style>
 
 </head>
@@ -196,14 +212,21 @@ $("#tabGoals").onclick = () => go("goals");
 $("#q").addEventListener("input", e => { S.q = e.target.value; render(); });
 
 /* ---------- views ---------- */
-function pic(id, alt, fallback, extra) {
+/* A crop is the photo's box as fractions of a 4:3 frame. The original photo is never changed. */
+function fit(img, c) {
+  if (c) { img.classList.add("cropped"); Object.assign(img.style, { left: c.x * 100 + "%", top: c.y * 100 + "%", width: c.w * 100 + "%", height: c.h * 100 + "%" }); }
+  else { img.classList.remove("cropped"); img.removeAttribute("style"); }
+  return img;
+}
+const cropOf = (o, id) => o && o.crops ? o.crops[id] : undefined;
+function pic(id, alt, fallback, extra, crop) {
   const box = h("div", { class: extra ? "thumb " + extra : "thumb" });
-  if (id) box.append(h("img", { src: src(id), alt, loading: "lazy", onerror: () => box.replaceChildren("عکس باز نشد") }));
+  if (id) box.append(fit(h("img", { src: src(id), alt, loading: "lazy", onerror: () => box.replaceChildren("عکس باز نشد") }), crop));
   else box.append(fallback || "بدون عکس");
   return box;
 }
 function carCard(c) {
-  return h("button", { class: "card", onclick: () => go("car-" + c.id) }, pic((c.photos || [])[0], c.name),
+  return h("button", { class: "card", onclick: () => go("car-" + c.id) }, pic((c.photos || [])[0], c.name, null, null, cropOf(c, (c.photos || [])[0])),
     h("div", { class: "meta" }, h("strong", { dir: "auto" }, c.name), h("small", {}, brandName(c.brandId))));
 }
 const emptyBox = (text, label, fn) => h("div", { class: "empty" }, h("div", {}, text), label && h("button", { class: "primary", onclick: fn }, label));
@@ -222,7 +245,7 @@ function viewHome() {
     S.brands.length ? h("div", { class: "grid" }, S.brands.map(b => {
       const mine = S.cars.filter(c => c.brandId === b.id), cover = mine.find(c => (c.photos || []).length);
       return h("button", { class: "card", onclick: () => go("brand-" + b.id) }, h("span", { class: "slot" }),
-        b.photo ? pic(b.photo, b.name, null, "brandpic") : pic(cover && cover.photos[0], b.name, h("span", { class: "initial" }, [...b.name][0].toUpperCase())),
+        b.photo ? pic(b.photo, b.name, null, "brandpic", b.crop) : pic(cover && cover.photos[0], b.name, h("span", { class: "initial" }, [...b.name][0].toUpperCase()), null, cover && cropOf(cover, cover.photos[0])),
         h("div", { class: "meta" }, h("strong", { dir: "auto" }, b.name), h("small", {}, fa(mine.length) + " ماشین")));
     })) : emptyBox("هنوز برندی ثبت نشده. اولین برند کلکسیونت را اضافه کن.", "افزودن برند", () => brandForm()),
     window.localTools && window.localTools()
@@ -234,7 +257,7 @@ function viewBrand(id) {
   const mine = S.cars.filter(c => c.brandId === id);
   const used = mine.length || S.goals.some(g => g.brandId === id);
   return [h("button", { class: "link", onclick: () => go("home") }, "→ همه‌ی برندها"),
-    b.photo && pic(b.photo, b.name, null, "brandpic banner"),
+    b.photo && pic(b.photo, b.name, null, "brandpic banner", b.crop),
     head(b.name, h("button", { onclick: () => brandForm(b) }, b.photo ? "ویرایش نام و عکس" : "افزودن عکس برند"),
       !used && h("button", { class: "danger", onclick: () => confirmBox("برند «" + b.name + "» حذف شود؟", async () => { await S.db.doc("brands/" + id).delete(); if (b.photo) await dropPhotos([b.photo], id); go("home"); }) }, "حذف برند"),
       h("button", { class: "primary", onclick: () => carForm({ brandId: id }) }, "افزودن ماشین")),
@@ -244,14 +267,14 @@ function viewCar(id) {
   const c = S.cars.find(x => x.id === id);
   if (!c) return [emptyBox("این ماشین پیدا نشد.", "بازگشت", () => go("home"))];
   const ph = c.photos || [];
-  const slides = ph.map((p,i) => h("button", { "aria-label": "بزرگ‌نمایی عکس " + fa(i+1), onclick: () => lightbox(ph, i) }, h("img", { src: src(p), alt: c.name + " - عکس " + fa(i+1) })));
+  const slides = ph.map((p,i) => h("button", { "aria-label": "بزرگ‌نمایی عکس " + fa(i+1), onclick: () => lightbox(ph, i) }, fit(h("img", { src: src(p), alt: c.name + " - عکس " + fa(i+1) }), cropOf(c, p))));
   const info = [["برند", brandName(c.brandId)], ["سری", c.series], ["رنگ", c.color], ["سال مدل", c.year && fa(c.year)], ["وضعیت", c.condition],
     ["قیمت خرید", c.price != null && money(c.price)], ["تاریخ خرید", dateText(c.date)], ["تهیه از", c.source]];
   return [h("button", { class: "link", onclick: () => go("brand-" + c.brandId) }, "→ " + brandName(c.brandId)),
     head(c.name, h("button", { onclick: () => carForm(c) }, "ویرایش و عکس جدید"),
       h("button", { class: "danger", onclick: () => confirmBox("«" + c.name + "» و عکس‌هایش حذف شود؟", async () => { const brand = c.brandId; await S.db.doc("cars/" + id).delete(); await dropPhotos(ph, id); go("brand-" + brand); }) }, "حذف")),
     ph.length ? h("div", { class: "gallery" }, slides) : emptyBox("هنوز عکسی ندارد.", "افزودن عکس", () => carForm(c)),
-    ph.length > 1 && h("div", { class: "strip" }, ph.map((p,i) => h("button", { "aria-label": "عکس " + fa(i+1), onclick: () => slides[i].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }) }, h("img", { src: src(p), alt: "" })))),
+    ph.length > 1 && h("div", { class: "strip" }, ph.map((p,i) => h("button", { "aria-label": "عکس " + fa(i+1), onclick: () => slides[i].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }) }, fit(h("img", { src: src(p), alt: "" }), cropOf(c, p))))),
     h("div", { class: "panel" }, h("dl", {}, info.filter(r => r[1]).map(([k,v]) => [h("dt", {}, k), h("dd", { dir: "auto" }, v)]))),
     c.description && h("div", { class: "panel" }, h("h3", {}, "درباره‌ی این ماشین"), h("div", { dir: "auto", style: "white-space:pre-wrap;overflow-wrap:anywhere" }, c.description))];
 }
@@ -259,13 +282,13 @@ function goalCard(g) {
   const dups = g.done ? [] : duplicates(g, g.id);
   const top = dups[0];
   const car = g.done && S.cars.find(c => c.id === g.carId);
-  return h("div", { class: "card" }, h("span", { class: "slot" }), pic((g.photos || [])[0], g.name),
+  return h("div", { class: "card" }, h("span", { class: "slot" }), pic((g.photos || [])[0], g.name, null, null, cropOf(g, (g.photos || [])[0])),
     h("div", { class: "meta" }, h("strong", { dir: "auto" }, g.name), g.brandId && h("small", {}, brandName(g.brandId)), g.note && h("small", { dir: "auto" }, g.note),
       g.done && h("span", { class: "badge ok" }, "رسیدی ✓"),
       top && h("div", { class: "warn" }, top.kind === "car" ? (top.level === 2 ? "تکراری: این را داری" : "مشابهش را داری") : (top.level === 2 ? "دو بار در اهداف است" : "هدف مشابه داری"),
         h("button", { onclick: () => top.kind === "car" ? go("car-" + top.o.id) : goalForm(top.o) }, "ببین")),
       h("div", { class: "row", style: "margin-top:auto" },
-        !g.done && h("button", { class: "primary", onclick: () => carForm({ name: g.name, brandId: g.brandId, photos: g.photos, description: g.note }, g) }, "بهش رسیدم"),
+        !g.done && h("button", { class: "primary", onclick: () => carForm({ name: g.name, brandId: g.brandId, photos: g.photos, crops: g.crops, description: g.note }, g) }, "بهش رسیدم"),
         !g.done && h("button", { onclick: () => goalForm(g) }, "ویرایش"),
         car && h("button", { onclick: () => go("car-" + car.id) }, "دیدن ماشین"),
         h("button", { class: "link danger", onclick: () => confirmBox("هدف «" + g.name + "» حذف شود؟", async () => { await S.db.doc("goals/" + g.id).delete(); await dropPhotos(g.photos || [], g.id); }) }, "حذف"))));
@@ -308,7 +331,46 @@ function lightbox(ids, i) {
   $("#layer").replaceChildren(h("div", { class: "light" }, img, count, h("div", { class: "row" }, ids.length > 1 && h("button", { onclick: () => show(i-1) }, "قبلی"), h("button", { onclick: closeLayer }, "بستن"), ids.length > 1 && h("button", { onclick: () => show(i+1) }, "بعدی"))));
   show(i);
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeLayer(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const c = $(".crop"); if (c) c.remove(); else closeLayer(); });
+function cropEditor(url, crop, done, whole) {
+  const probe = new Image();
+  probe.onerror = () => toast("این عکس باز نشد.");
+  probe.onload = () => {
+    const r = probe.naturalWidth / probe.naturalHeight, F = 4 / 3;
+    const cw = r > F ? r / F : 1, ch = r > F ? 1 : F / r, min = Math.min(1 / cw, 1 / ch), max = 5;
+    let z, x, y;
+    const img = h("img", { src: url, alt: "", draggable: "false" });
+    const stage = h("div", { class: "stage", tabindex: "0", "aria-label": "کادر عکس. با کشیدن یا کلیدهای جهت جابه‌جا کن" }, img);
+    const slider = h("input", { type: "range", id: "f-zoom", min: String(min), max: String(max), step: "0.001" });
+    /* any point of the photo can be brought to the centre of the frame */
+    const paint = () => { const w = cw * z, hh = ch * z; x = Math.min(.5, Math.max(.5 - w, x)); y = Math.min(.5, Math.max(.5 - hh, y)); fit(img, { x, y, w, h: hh }); slider.value = z; };
+    const center = n => { z = n; x = (1 - cw * n) / 2; y = (1 - ch * n) / 2; paint(); };
+    const zoom = n => { n = Math.min(max, Math.max(min, n)); const k = n / z; x = .5 - (.5 - x) * k; y = .5 - (.5 - y) * k; z = n; paint(); };
+    const move = (dx, dy) => { x += dx / stage.clientWidth; y += dy / stage.clientHeight; paint(); };
+    slider.oninput = () => zoom(Number(slider.value));
+    const fingers = new Map();
+    const shape = () => { const [a, b] = [...fingers.values()]; return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { x: a.x, y: a.y, d: 0 }; };
+    stage.onpointerdown = e => { e.preventDefault(); if (fingers.size < 2) { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); stage.setPointerCapture(e.pointerId); } };
+    stage.onpointermove = e => {
+      if (!fingers.has(e.pointerId)) return;
+      const before = shape(); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); const after = shape();
+      move(after.x - before.x, after.y - before.y);
+      if (before.d && after.d) zoom(z * after.d / before.d);
+    };
+    stage.onpointerup = stage.onpointercancel = e => fingers.delete(e.pointerId);
+    stage.onwheel = e => { e.preventDefault(); zoom(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); };
+    stage.onkeydown = e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (d) { e.preventDefault(); move(...d); } };
+    const box = h("div", { class: "crop", role: "dialog", "aria-modal": "true", "aria-label": "تنظیم جای عکس" });
+    const round = n => Math.round(n * 10000) / 10000;
+    box.append(h("h2", {}, "تنظیم جای عکس"), h("div", {}, "عکس را بکش تا سوژه وسط خط‌چین‌ها بیفتد. با دو انگشت یا نوار پایین بزرگ و کوچکش کن. اگر کنار کادر خالی ماند، عکس را بزرگ‌تر کن."), stage,
+      h("label", {}, "اندازه", slider),
+      h("div", { class: "row" }, h("button", { type: "button", onclick: () => center(1) }, "پر کردن کادر"), h("button", { type: "button", onclick: () => center(min) }, "نمایش کل عکس")),
+      h("div", { class: "row" }, h("button", { type: "button", class: "primary", onclick: () => { done({ x: round(x), y: round(y), w: round(cw * z), h: round(ch * z) }); box.remove(); } }, "تأیید"), h("button", { type: "button", onclick: () => box.remove() }, "انصراف")));
+    $("#layer").append(box);
+    if (crop) { z = crop.w / cw; x = crop.x; y = crop.y; paint(); } else center(whole ? min : 1);
+  };
+  probe.src = url;
+}
 
 const input = (id, value, extra) => h("input", { id, value: value == null ? "" : String(value), dir: "auto", maxlength: "120", ...extra });
 const field = (label, el) => h("label", {}, label, el);
@@ -330,9 +392,10 @@ function brandForm(b) {
   const name = input("f-bname", b && b.name, { placeholder: "مثلاً Tomica" }), err = h("div", { class: "error", role: "alert" });
   const label = b ? "ذخیره‌ی برند" : "افزودن برند";
   const btn = h("button", { class: "primary", type: "submit" }, label);
-  let photo = b && b.photo ? { id: b.photo, preview: src(b.photo) } : null, reading = false;
+  let photo = b && b.photo ? { id: b.photo, preview: src(b.photo), crop: b.crop } : null, reading = false;
   const preview = h("div", { class: "field" });
-  const draw = () => preview.replaceChildren(...(photo ? [h("div", { class: "thumb brandpic banner" }, h("img", { src: photo.preview, alt: "عکس برند" })),
+  const draw = () => preview.replaceChildren(...(photo ? [h("div", { class: "thumb brandpic banner", style: "width:100%" }, fit(h("img", { src: photo.preview, alt: "عکس برند" }), photo.crop)),
+    h("button", { type: "button", class: "adjust", onclick: () => cropEditor(photo.preview, photo.crop, c => { photo.crop = c; draw(); }, true) }, "تنظیم جای عکس"),
     h("button", { type: "button", class: "link danger", onclick: () => { photo = null; draw(); } }, "برداشتن عکس")] : []));
   const file = h("input", { type: "file", accept: "image/*", id: "f-bphoto", onchange: async () => {
     const f = file.files[0]; file.value = ""; if (!f) return;
@@ -352,7 +415,7 @@ function brandForm(b) {
       if (photo && !photo.id) { btn.textContent = "آپلود عکس…"; const r = await S.assets.upload(photo.blob, { type: "image/jpeg" }); photo.id = r.id; S.urls[r.id] = r.url; }
       const ref = b ? S.db.doc("brands/" + b.id) : S.db.collection("brands").doc();
       const data = { name: n, createdAt: b ? b.createdAt : Date.now() };
-      if (photo) data.photo = photo.id;
+      if (photo) { data.photo = photo.id; if (photo.crop) data.crop = photo.crop; }
       await ref.set(data); busy = false; closeLayer();
       if (b && b.photo && b.photo !== data.photo) dropPhotos([b.photo], b.id);
     } catch (x) { busy = false; btn.disabled = false; btn.textContent = label; err.textContent = errText(x); }
@@ -378,11 +441,12 @@ async function dropPhotos(ids, ownerId) {
   const keep = new Set([...S.cars, ...S.goals].filter(o => o.id !== ownerId).flatMap(o => o.photos || []));
   for (const id of ids) if (!keep.has(id)) { try { await S.assets.delete(id); } catch (e) {} }
 }
-function photoPicker(initial, error) {
-  const items = (initial || []).map(id => ({ id, preview: src(id) }));
+function photoPicker(initial, error, crops) {
+  const items = (initial || []).map(id => ({ id, preview: src(id), crop: crops && crops[id] }));
   const grid = h("div", { class: "previews" });
   let pending = 0;
-  const draw = () => grid.replaceChildren(...items.map((p,i) => h("figure", {}, h("div", { class: "thumb" }, h("img", { src: p.preview, alt: "عکس " + fa(i+1) })),
+  const draw = () => grid.replaceChildren(...items.map((p,i) => h("figure", {}, h("div", { class: "thumb" }, fit(h("img", { src: p.preview, alt: "عکس " + fa(i+1) }), p.crop)),
+    h("button", { type: "button", class: "adjust", onclick: () => cropEditor(p.preview, p.crop, c => { p.crop = c; draw(); }) }, "تنظیم جا"),
     i === 0 ? h("small", {}, "عکس اصلی") : h("button", { type: "button", onclick: () => { items.splice(i,1); items.unshift(p); draw(); } }, "اصلی شود"),
     h("button", { type: "button", class: "danger", onclick: () => { items.splice(i,1); draw(); } }, "برداشتن"))));
   const file = h("input", { type: "file", accept: "image/*", multiple: true, id: "f-photos", onchange: async () => {
@@ -396,6 +460,7 @@ function photoPicker(initial, error) {
   draw();
   return { el: h("div", { class: "field" }, "عکس‌ها (از هر زاویه که می‌خواهی)", S.assets ? h("label", { class: "filebtn" }, "انتخاب عکس", file) : h("div", { class: "warn" }, "در این نما آپلود عکس در دسترس نیست."), grid),
     items, ready: () => pending === 0,
+    crops: () => Object.fromEntries(items.filter(p => p.id && p.crop).map(p => [p.id, p.crop])),
     async upload(progress) {
       let n = 0; const total = items.filter(p => !p.id).length;
       for (const p of items) if (!p.id) { progress("آپلود عکس " + fa(++n) + " از " + fa(total) + "…"); const r = await S.assets.upload(p.blob, { type: "image/jpeg" }); p.id = r.id; S.urls[r.id] = r.url; }
@@ -406,7 +471,7 @@ function dupNote(box, item, skip) {
   const m = item.name.trim() ? duplicates(item, skip).slice(0,4) : [];
   box.hidden = !m.length;
   box.replaceChildren(h("strong", {}, m.some(x => x.level === 2) ? "هشدار: تکراری است" : "هشدار: مورد مشابه داری"),
-    ...m.map(x => h("div", { class: "row", style: "margin-top:6px;flex-wrap:nowrap" }, (x.o.photos || [])[0] && h("img", { src: src(x.o.photos[0]), alt: "", style: "width:56px;height:42px;object-fit:cover;border-radius:6px" }),
+    ...m.map(x => h("div", { class: "row", style: "margin-top:6px;flex-wrap:nowrap" }, (x.o.photos || [])[0] && h("span", { class: "mini" }, fit(h("img", { src: src(x.o.photos[0]), alt: "" }), cropOf(x.o, x.o.photos[0]))),
       h("span", { dir: "auto" }, x.o.name + " · " + brandName(x.o.brandId) + (x.kind === "car" ? " (در کلکسیون)" : " (در اهداف)")))));
   return m;
 }
@@ -415,7 +480,7 @@ function dupNote(box, item, skip) {
 function goalForm(g) {
   const err = h("div", { class: "error", role: "alert" }), warn = h("div", { class: "warn", role: "status" });
   const name = input("f-name", g && g.name, { placeholder: "مثلاً Toyota Supra" }), brand = brandSelect(g && g.brandId, true);
-  const note = input("f-note", g && g.note, { maxlength: "500" }), photos = photoPicker(g && g.photos, err);
+  const note = input("f-note", g && g.note, { maxlength: "500" }), photos = photoPicker(g && g.photos, err, g && g.crops);
   const btn = h("button", { class: "primary", type: "submit" });
   let strong = false;
   const check = () => { const m = dupNote(warn, { name: name.value, brandId: brand.draft() }, g && g.id); strong = m.some(x => x.level === 2); btn.textContent = strong ? "با اینکه تکراری است، ذخیره کن" : "ذخیره‌ی هدف"; };
@@ -428,7 +493,7 @@ function goalForm(g) {
     try {
       const ids = await photos.upload(t => btn.textContent = t), brandId = await brand.resolve();
       const ref = g ? S.db.doc("goals/" + g.id) : S.db.collection("goals").doc();
-      await ref.set({ name: name.value.trim(), brandId, note: note.value.trim(), photos: ids, done: false, createdAt: g ? g.createdAt : Date.now() });
+      await ref.set({ name: name.value.trim(), brandId, note: note.value.trim(), photos: ids, crops: photos.crops(), done: false, createdAt: g ? g.createdAt : Date.now() });
       busy = false; closeLayer(); if (g) dropPhotos((g.photos || []).filter(x => !ids.includes(x)), g.id);
     } catch (x) { busy = false; btn.disabled = false; check(); err.textContent = errText(x); }
   } }, field("نام ماشین", name), brand.el, photos.el, field("یادداشت", note), warn, err, btn));
@@ -449,7 +514,7 @@ function carForm(c, goal) {
   const editing = c && c.id; c = c || {};
   const err = h("div", { class: "error", role: "alert" }), warn = h("div", { class: "warn", role: "status" });
   const name = input("f-name", c.name, { placeholder: "مثلاً Toyota Supra" }), brand = brandSelect(c.brandId);
-  const photos = photoPicker(c.photos, err), date = dateSelects(c.date);
+  const photos = photoPicker(c.photos, err, c.crops), date = dateSelects(c.date);
   const series = input("f-series", c.series), color = input("f-color", c.color), year = input("f-year", c.year, { inputmode: "numeric", maxlength: "4" });
   const cond = h("select", { id: "f-cond" }, ["", "داخل بلیستر / جعبه", "باز شده"].map(v => h("option", { value: v }, v || "نامشخص"))); cond.value = c.condition || "";
   const priceHint = h("small", {});
@@ -477,10 +542,10 @@ function carForm(c, goal) {
     try {
       const ids = await photos.upload(t => btn.textContent = t), brandId = await brand.resolve();
       const ref = editing ? S.db.doc("cars/" + c.id) : S.db.collection("cars").doc(goal ? "from-" + goal.id : undefined);
-      const data = { name: name.value.trim(), brandId, photos: ids, series: series.value.trim(), color: color.value.trim(), year: latinDigits(year.value).trim(), condition: cond.value, date: when, source: source.value.trim(), description: desc.value.trim(), createdAt: editing ? c.createdAt : Date.now() };
+      const data = { name: name.value.trim(), brandId, photos: ids, crops: photos.crops(), series: series.value.trim(), color: color.value.trim(), year: latinDigits(year.value).trim(), condition: cond.value, date: when, source: source.value.trim(), description: desc.value.trim(), createdAt: editing ? c.createdAt : Date.now() };
       if (p !== undefined) data.price = p;
       await ref.set(data);
-      if (goal) await S.db.doc("goals/" + goal.id).update({ done: true, carId: ref.id, photos: ids });
+      if (goal) { const { id: goalId, ...rest } = goal; await S.db.doc("goals/" + goalId).set({ ...rest, done: true, carId: ref.id, photos: ids, crops: photos.crops() }); }
       busy = false; go("car-" + ref.id);
       const before = (goal ? goal.photos : c.photos) || [];
       dropPhotos(before.filter(x => !ids.includes(x)), goal ? goal.id : c.id);
