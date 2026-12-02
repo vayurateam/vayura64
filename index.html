@@ -23,7 +23,7 @@
   --logo-filter:invert(1); --accent:#7d9dff; --on-accent:#0b1330; --warn-bg:#3d3010; --warn-ink:#ffda78; --warn-line:#8f6c12; --bad:#ff8a80; --ok:#6fd3a6; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg) radial-gradient(circle,var(--dot) 2.5px,transparent 3px) 0 0/26px 26px;color:var(--ink);font-family:var(--body);line-height:1.7;min-height:100vh}
-#app{direction:rtl;max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 96px}
+#app{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 96px}
 h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.4;text-wrap:balance}
 h1{font-size:2rem} h2{font-size:1.5rem} h3{font-size:1.2rem}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -42,7 +42,7 @@ textarea{min-height:90px;resize:vertical}
 .search{margin-bottom:16px}
 .search input{background:var(--surface);min-height:50px;font-size:1.05rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:right;padding:0;min-width:0}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:start;padding:0;min-width:0}
 .card .slot{width:46px;height:11px;border-radius:8px;margin:9px auto;background:var(--bg);border:1px solid var(--line)}
 .thumb{aspect-ratio:4/3;width:100%;background:var(--sunk);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:.85rem}
 .thumb img{width:100%;height:100%;object-fit:cover}
@@ -60,7 +60,7 @@ textarea{min-height:90px;resize:vertical}
 .badge.ok{background:none;color:var(--ok);border-color:var(--ok)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
-.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;border-radius:14px;direction:rtl}
+.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;border-radius:14px}
 .gallery button{flex:0 0 100%;scroll-snap-align:center;padding:0;border:0;aspect-ratio:4/3;background:var(--surface);overflow:hidden}
 .gallery img{width:100%;height:100%;object-fit:contain}
 .strip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px}
@@ -68,10 +68,10 @@ textarea{min-height:90px;resize:vertical}
 .strip img{width:100%;height:100%;object-fit:cover}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin:0}
 dt{color:var(--muted)} dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.tabs{position:fixed;inset:auto 0 0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;direction:rtl;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs{position:fixed;inset:auto 0 0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
 .tabs button{flex:1;max-width:240px;border:0}
 .tabs button[aria-current="page"]{background:var(--accent);color:var(--on-accent);font-weight:700}
-.overlay{position:fixed;inset:0;background:rgba(5,10,18,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20;direction:rtl}
+.overlay{position:fixed;inset:0;background:rgba(5,10,18,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheet{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:94%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 label,.field{display:flex;flex-direction:column;gap:4px;font-weight:500;min-width:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -84,10 +84,10 @@ label,.field{display:flex;flex-direction:column;gap:4px;font-weight:500;min-widt
 .filebtn input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
 .filebtn:focus-within{outline:3px solid var(--accent)}
 .error{color:var(--bad);font-weight:500}
-.light{position:fixed;inset:0;background:#05080c;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));direction:rtl}
+.light{position:fixed;inset:0;background:#05080c;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}
 .light img{max-width:100%;max-height:78%;object-fit:contain}
 .light button{background:#1a222c;color:#fff;border-color:#43505f}
-.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:16px;right:16px;margin:0 auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;text-align:center;z-index:40;direction:rtl}
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:16px;right:16px;margin:0 auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;text-align:center;z-index:40}
 .brand{display:flex;align-items:center;gap:10px;direction:ltr;margin:0}
 .mark,.word{display:block;background:center/contain no-repeat;filter:var(--logo-filter)}
 .mark{background-image:url(data:image/png;base64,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);height:48px;aspect-ratio:360/282}
@@ -101,7 +101,7 @@ label,.field{display:flex;flex-direction:column;gap:4px;font-weight:500;min-widt
 .mini{display:block;flex:0 0 56px;width:56px;height:42px;overflow:hidden;border-radius:6px}
 .mini img{width:100%;height:100%;object-fit:cover}
 img.cropped{position:absolute!important;max-width:none!important;max-height:none!important;padding:0!important;object-fit:fill!important}
-.crop{position:fixed;inset:0;z-index:50;overflow-y:auto;background:#05080c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));direction:rtl;text-align:center}
+.crop{position:fixed;inset:0;z-index:50;overflow-y:auto;background:#05080c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));text-align:center}
 .stage{position:relative;flex:none;width:min(100%,520px,75vh);aspect-ratio:4/3;overflow:hidden;background:#fff;border-radius:10px;touch-action:none;cursor:grab;user-select:none}
 .stage img{pointer-events:none}
 .stage::before,.stage::after{content:"";position:absolute;z-index:1;pointer-events:none;mix-blend-mode:difference;opacity:.7}
@@ -119,22 +119,28 @@ img.cropped{position:absolute!important;max-width:none!important;max-height:none
 .icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .icon .sun,:root[data-theme="dark"] .icon .moon{display:none}
 :root[data-theme="dark"] .icon .sun{display:block}
-.drawerwrap{position:fixed;inset:0;z-index:20;background:rgba(5,10,18,.6);direction:rtl;display:flex}
+.drawerwrap{position:fixed;inset:0;z-index:20;background:rgba(5,10,18,.6);display:flex}
 .drawer{background:var(--surface);color:var(--ink);width:min(300px,82%);height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}
-.drawer button{border:0;text-align:right;font-weight:500;min-height:50px}
+.drawer button{border:0;text-align:start;font-weight:500;min-height:50px}
 .drawer button[aria-current="page"]{background:var(--accent);color:var(--on-accent);font-weight:700}
 .sort{margin-bottom:12px}
 .sort>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
 .options{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:6px;padding:4px}
-.options button{border:0;text-align:right}
+.options button{border:0;text-align:start}
 .options button[aria-pressed="true"]{background:var(--sunk);color:var(--accent);font-weight:700}
 .colorhead{display:flex;align-items:center;gap:8px;margin:18px 0 10px}
 .swatch{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid var(--muted);flex:none}
 .foot{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:28px;font-size:.9rem}
-.contact{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:4px 6px 4px 14px}
+.contact{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:4px;padding-inline-start:14px;padding-inline-end:6px}
 .contact svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .contact a{color:var(--accent);direction:ltr;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
 .contact button{min-height:32px;padding:0 10px;font-size:.8rem;border-radius:20px}
+.welcome{position:fixed;inset:0;z-index:60;overflow-y:auto;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:32px;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+.welcome .splash{padding:0}
+.welcome p{margin:0;font-weight:700}
+.welcome .choices{display:flex;flex-direction:column;gap:12px;width:min(100%,280px)}
+.welcome .choices button{min-height:54px;font-size:1.15rem;font-weight:700}
+.langs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
 </style>
 
 </head>
@@ -147,9 +153,9 @@ img.cropped{position:absolute!important;max-width:none!important;max-height:none
   </header>
   <div class="search" id="searchBox" hidden><input id="q" type="search" placeholder="جست‌وجو: سوپرا یا Supra" aria-label="جست‌وجو در کلکسیون" autocomplete="off"></div>
   <main id="main"><div class="splash" role="img" aria-label="vayura64"><span class="mark"></span><span class="word"></span><b>64</b></div></main>
-  <footer class="foot"><span class="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>تلگرام:</span><a id="tgLink" href="https://t.me/mzrbks" target="_blank" rel="noopener">@mzrbks</a><button type="button" id="tgCopy">کپی</button></span></footer>
+  <footer class="foot"><span class="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span id="tgLabel">تلگرام:</span><a id="tgLink" href="https://t.me/mzrbks" target="_blank" rel="noopener">@mzrbks</a><button type="button" id="tgCopy">کپی</button></span></footer>
 </div>
-<nav class="tabs" aria-label="بخش‌ها">
+<nav class="tabs" id="tabs" aria-label="بخش‌ها">
   <button id="tabHome">کلکسیون</button>
   <button id="tabGoals">اهداف</button>
 </nav>
@@ -161,23 +167,28 @@ img.cropped{position:absolute!important;max-width:none!important;max-height:none
 const $ = s => document.querySelector(s);
 const S = { brands: [], cars: [], goals: [], loaded: {}, db: null, assets: null, route: "home", q: "", urls: {}, sort: "", sortOpen: false };
 
+/* ---------- language: Persian or English ---------- */
+const saved = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+const keep = (key, v) => { try { localStorage.setItem(key, v); } catch (e) {} };
+let LANG = saved("vayura-lang") === "en" ? "en" : "fa";
+const L = (faText, enText) => LANG === "en" ? enText : faText;
+const many = (n, word) => n === 1 ? word : word + "s";
+
 /* ---------- theme: light unless the moon button was pressed ---------- */
 function setTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
-  $("#themeBtn").setAttribute("aria-label", t === "dark" ? "حالت روز" : "حالت شب");
+  $("#themeBtn").setAttribute("aria-label", t === "dark" ? L("حالت روز", "Light mode") : L("حالت شب", "Dark mode"));
   const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "dark" ? "#10161d" : "#ffffff";
 }
-const saved = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
-const keep = (key, v) => { try { localStorage.setItem(key, v); } catch (e) {} };
 let theme = saved("vayura-theme") === "dark" ? "dark" : "light";
 setTheme(theme);
 $("#themeBtn").onclick = () => { theme = theme === "dark" ? "light" : "dark"; keep("vayura-theme", theme); setTheme(theme); };
 
-/* Groups and channels shown in their own section: { title, id (without @), kind } */
+/* Groups and channels shown in their own section: { title, titleEn, id (without @), kind: "group" or "channel" } */
 const CHANNELS = [];
 async function copyText(text, el) {
-  try { await navigator.clipboard.writeText(text); toast("کپی شد: \u2066" + text + "\u2069"); }
-  catch (e) { const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("متن انتخاب شد؛ از منوی گوشی «کپی» را بزن."); }
+  try { await navigator.clipboard.writeText(text); toast(L("کپی شد: ", "Copied: ") + "\u2066" + text + "\u2069"); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(L("متن انتخاب شد؛ از منوی گوشی «کپی» را بزن.", "Text selected. Tap Copy in your phone's menu.")); }
 }
 $("#tgCopy").onclick = () => copyText("@mzrbks", $("#tgLink"));
 S.sort = saved("vayura-sort") || "";
@@ -195,20 +206,25 @@ function h(tag, props, ...kids) {
   for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c);
   return e;
 }
-const fa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const fa = n => LANG === "en" ? String(n) : String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const latinDigits = s => String(s).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-const money = n => Number(n).toLocaleString("fa-IR") + " تومان";
+const money = n => Number(n).toLocaleString(L("fa-IR", "en-US")) + L(" تومان", " Toman");
 const MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
-const dateText = d => { if (!d) return ""; const [y,m,day] = d.split("/").map(Number); return [day ? fa(day) : "", m ? MONTHS[m-1] : "", y ? fa(y) : ""].filter(Boolean).join(" "); };
+const MONTHS_EN = ["Farvardin","Ordibehesht","Khordad","Tir","Mordad","Shahrivar","Mehr","Aban","Azar","Dey","Bahman","Esfand"];
+const months = () => LANG === "en" ? MONTHS_EN : MONTHS;
+/* stored values stay in Persian so existing data keeps working */
+const CONDITIONS = [["", "نامشخص", "Unknown"], ["داخل بلیستر / جعبه", "داخل بلیستر / جعبه", "In blister / box"], ["باز شده", "باز شده", "Opened"]];
+const conditionText = v => { const c = CONDITIONS.find(c => c[0] === v); return c && v ? L(c[1], c[2]) : v; };
+const dateText = d => { if (!d) return ""; const [y,m,day] = d.split("/").map(Number); return [day ? fa(day) : "", m ? months()[m-1] : "", y ? fa(y) : ""].filter(Boolean).join(" "); };
 const src = id => S.urls[id] || (window.localUrls || {})[id] || "";
-const brandName = id => (S.brands.find(b => b.id === id) || {}).name || "بدون برند";
+const brandName = id => (S.brands.find(b => b.id === id) || {}).name || L("بدون برند", "No brand");
 function toast(msg) { const t = h("div", { class: "toast", role: "status" }, msg); document.body.append(t); setTimeout(() => t.remove(), 4500); }
 function errText(e) {
   const c = e && e.code;
-  if (c === "quota_exceeded" || c === "quota_or_state") return "فضای ذخیره‌سازی پر است. چند مورد یا عکس را حذف کن.";
-  if (c === "too_large") return "حجم عکس زیاد است. عکس کوچک‌تری انتخاب کن.";
-  if (c === "rate_limited" || c === "resource_exhausted") return "درخواست‌ها پشت سر هم بود. کمی صبر کن و دوباره بزن.";
-  return "ذخیره نشد. دوباره امتحان کن.";
+  if (c === "quota_exceeded" || c === "quota_or_state") return L("فضای ذخیره‌سازی پر است. چند مورد یا عکس را حذف کن.", "Storage is full. Delete some items or photos.");
+  if (c === "too_large") return L("حجم عکس زیاد است. عکس کوچک‌تری انتخاب کن.", "The photo is too large. Choose a smaller one.");
+  if (c === "rate_limited" || c === "resource_exhausted") return L("درخواست‌ها پشت سر هم بود. کمی صبر کن و دوباره بزن.", "Too many requests. Wait a moment and try again.");
+  return L("ذخیره نشد. دوباره امتحان کن.", "Not saved. Please try again.");
 }
 
 /* ---------- Persian / English matching ---------- */
@@ -238,13 +254,14 @@ function search(q) {
 }
 /* ---------- colours: from the colour field first, then the description, then the name ---------- */
 const COLORS = [["قرمز","#d32f2f","قرمز|سرخ|زرشکی|red"],["نارنجی","#f57c00","نارنجی|orange"],["زرد","#fbc02d","زرد|لیمویی|yellow"],["سبز","#388e3c","سبز|یشمی|green"],["آبی","#1976d2","آبی|سرمه‌ای|سورمه‌ای|فیروزه‌ای|blue"],["بنفش","#7b1fa2","بنفش|یاسی|purple"],["صورتی","#ec6a9c","صورتی|سرخابی|pink"],["قهوه‌ای","#795548","قهوه‌ای|brown"],["کرم","#e3cfa4","کرمی|بژ|beige|cream"],["طلایی","#c9a227","طلایی|گلد|gold|golden"],["نقره‌ای","#b8c0c8","نقره‌ای|نقرای|سیلور|silver"],["طوسی","#78828c","طوسی|خاکستری|دودی|نوک‌مدادی|gray|grey"],["سفید","#ffffff","سفید|white"],["مشکی","#111111","مشکی|سیاه|black"]]
-  .map(([name, hex, list], rank) => ({ name, hex, rank, re: new RegExp("^(?:" + list.split("|").map(norm).join("|") + ")(?:رنگ)?(?:ه|ش|شو|شه|ی|یه|اش|ها|هه|رو|و|تر|ای)?$") }));
+  .map(([name, hex, list], rank) => ({ name, en: ["Red","Orange","Yellow","Green","Blue","Purple","Pink","Brown","Beige","Gold","Silver","Gray","White","Black"][rank], hex, rank, re: new RegExp("^(?:" + list.split("|").map(norm).join("|") + ")(?:رنگ)?(?:ه|ش|شو|شه|ی|یه|اش|ها|هه|رو|و|تر|ای)?$") }));
 function colorIn(text) {
   const t = norm(text).replace(/(نقره|قهوه|سرمه|سورمه|فیروزه) ای/g, "$1ای").replace(/نوک مدادی/g, "نوکمدادی");
   for (const w of t.split(" ")) { const c = COLORS.find(c => c.re.test(w)); if (c) return c; }
   return null;
 }
 const colorOf = c => colorIn(c.color) || colorIn(c.description) || colorIn(c.name);
+const colorName = c => c ? L(c.name, c.en) : "";
 
 /* 2 = same name and brand, 1 = similar name, 0 = different */
 function likeness(a, b) {
@@ -271,11 +288,37 @@ function openMenu() {
   if (busy) return;
   const item = (text, route) => h("button", { type: "button", "aria-current": S.route === route ? "page" : null, onclick: route === "home" ? goHome : () => { S.sortOpen = false; go(route); } }, text);
   const wrap = h("div", { class: "drawerwrap", onclick: e => { if (e.target === wrap) closeLayer(); } },
-    h("nav", { class: "drawer", "aria-label": "فهرست" }, h("div", { class: "top" }, h("h2", {}, "فهرست"), h("button", { type: "button", onclick: closeLayer }, "بستن")),
-      item("صفحه اصلی", "home"), item("همه‌ی ماکت‌ها", "all"), item("معرفی گپ و کانال", "channels"), item("تنظیمات فنی", "tools")));
+    h("nav", { class: "drawer", "aria-label": L("فهرست", "Menu") }, h("div", { class: "top" }, h("h2", {}, L("فهرست", "Menu")), h("button", { type: "button", onclick: closeLayer }, L("بستن", "Close"))),
+      item(L("صفحه اصلی", "Home"), "home"), item(L("همه‌ی ماکت‌ها", "All models"), "all"), item(L("معرفی گپ و کانال", "Groups and channels"), "channels"), item(L("تنظیمات فنی", "Technical settings"), "tools")));
   $("#layer").replaceChildren(wrap);
 }
 $("#tabGoals").onclick = () => go("goals");
+/* texts that live in the page itself rather than in a view */
+function applyLang() {
+  const root = document.documentElement;
+  root.lang = LANG; root.dir = L("rtl", "ltr");
+  $("#menuBtn").setAttribute("aria-label", L("فهرست", "Menu"));
+  $("#brandBar").setAttribute("aria-label", L("vayura64، رفتن به صفحه‌ی اصلی", "vayura64, go to the home page"));
+  $("#q").placeholder = L("جست‌وجو: سوپرا یا Supra", "Search: Supra or سوپرا");
+  $("#q").setAttribute("aria-label", L("جست‌وجو در کلکسیون", "Search the collection"));
+  $("#tgLabel").textContent = L("تلگرام:", "Telegram:");
+  $("#tgCopy").textContent = L("کپی", "Copy");
+  $("#tabs").setAttribute("aria-label", L("بخش‌ها", "Sections"));
+  $("#tabHome").textContent = L("کلکسیون", "Collection");
+  $("#tabGoals").textContent = L("اهداف", "Goals");
+  setTheme(theme);
+}
+function setLang(l) { LANG = l; keep("vayura-lang", l); applyLang(); render(); }
+/* shown once, with the logo, until a language has been chosen */
+function welcome() {
+  if (saved("vayura-lang")) return;
+  const logo = $("#main .splash") ? $("#main .splash").cloneNode(true) : h("div", { class: "splash" });
+  const choose = l => { setLang(l); box.remove(); };
+  const box = h("div", { class: "welcome", role: "dialog", "aria-modal": "true", "aria-label": "زبان / Language" }, logo,
+    h("div", {}, h("p", { dir: "rtl", lang: "fa" }, "زبان برنامه را انتخاب کن"), h("p", { dir: "ltr", lang: "en" }, "Choose your language")),
+    h("div", { class: "choices" }, h("button", { type: "button", lang: "fa", onclick: () => choose("fa") }, "فارسی"), h("button", { type: "button", lang: "en", dir: "ltr", onclick: () => choose("en") }, "English")));
+  document.body.append(box);
+}
 $("#q").addEventListener("input", e => { S.q = e.target.value; render(); });
 
 /* ---------- views ---------- */
@@ -288,14 +331,14 @@ function fit(img, c) {
 const cropOf = (o, id) => o && o.crops ? o.crops[id] : undefined;
 function pic(id, alt, fallback, extra, crop) {
   const box = h("div", { class: extra ? "thumb " + extra : "thumb" });
-  if (id) box.append(fit(h("img", { src: src(id), alt, loading: "lazy", onerror: () => box.replaceChildren("عکس باز نشد") }), crop));
-  else box.append(fallback || "بدون عکس");
+  if (id) box.append(fit(h("img", { src: src(id), alt, loading: "lazy", onerror: () => box.replaceChildren(L("عکس باز نشد", "Photo did not load")) }), crop));
+  else box.append(fallback || L("بدون عکس", "No photo"));
   return box;
 }
 function carCard(c, details) {
   return h("button", { class: "card", onclick: () => go("car-" + c.id) }, pic((c.photos || [])[0], c.name, null, null, cropOf(c, (c.photos || [])[0])),
     h("div", { class: "meta" }, h("strong", { dir: "auto" }, c.name), h("small", {}, brandName(c.brandId)),
-      details === true && h("small", {}, c.price != null ? money(c.price) : "قیمت ثبت نشده")));
+      details === true && h("small", {}, c.price != null ? money(c.price) : L("قیمت ثبت نشده", "No price"))));
 }
 const emptyBox = (text, label, fn) => h("div", { class: "empty" }, h("div", {}, text), label && h("button", { class: "primary", onclick: fn }, label));
 const head = (title, ...actions) => h("div", { class: "top" }, h("h1", { dir: "auto" }, title), h("div", { class: "row" }, actions));
@@ -303,23 +346,23 @@ const head = (title, ...actions) => h("div", { class: "top" }, h("h1", { dir: "a
 function viewHome() {
   if (S.q.trim()) {
     const r = search(S.q);
-    return [h("h2", { class: "top" }, r.length ? fa(r.length) + " ماشین پیدا شد" : "نتیجه‌ای نبود"),
-      r.length ? h("div", { class: "grid" }, r.map(c => carCard(c))) : emptyBox("ماشینی با این نام در کلکسیون نیست. املای دیگرش را هم امتحان کن.")];
+    return [h("h2", { class: "top" }, r.length ? fa(r.length) + L(" ماشین پیدا شد", " " + many(r.length, "car") + " found") : L("نتیجه‌ای نبود", "No results")),
+      r.length ? h("div", { class: "grid" }, r.map(c => carCard(c))) : emptyBox(L("ماشینی با این نام در کلکسیون نیست. املای دیگرش را هم امتحان کن.", "No car with this name in your collection. Try another spelling."))];
   }
   const spent = S.cars.reduce((t,c) => t + (c.price || 0), 0);
   return [
-    h("div", { class: "top" }, h("div", { class: "row" }, h("button", { onclick: () => brandForm() }, "برند جدید"), h("button", { class: "primary", onclick: () => carForm() }, "افزودن ماشین"))),
-    h("div", { class: "stats" }, h("span", {}, "ماشین‌ها: ", h("b", {}, fa(S.cars.length))), h("span", {}, "برندها: ", h("b", {}, fa(S.brands.length))), h("span", {}, "جمع خرید: ", h("b", {}, money(spent)))),
+    h("div", { class: "top" }, h("div", { class: "row" }, h("button", { onclick: () => brandForm() }, L("برند جدید", "New brand")), h("button", { class: "primary", onclick: () => carForm() }, L("افزودن ماشین", "Add car")))),
+    h("div", { class: "stats" }, h("span", {}, L("ماشین‌ها: ", "Cars: "), h("b", {}, fa(S.cars.length))), h("span", {}, L("برندها: ", "Brands: "), h("b", {}, fa(S.brands.length))), h("span", {}, L("جمع خرید: ", "Total spent: "), h("b", {}, money(spent)))),
     S.brands.length ? h("div", { class: "grid" }, S.brands.map(b => {
       const mine = S.cars.filter(c => c.brandId === b.id), cover = mine.find(c => (c.photos || []).length);
       return h("button", { class: "card", onclick: () => go("brand-" + b.id) }, h("span", { class: "slot" }),
         b.photo ? pic(b.photo, b.name, null, "brandpic", b.crop) : pic(cover && cover.photos[0], b.name, h("span", { class: "initial" }, [...b.name][0].toUpperCase()), null, cover && cropOf(cover, cover.photos[0])),
-        h("div", { class: "meta" }, h("strong", { dir: "auto" }, b.name), h("small", {}, fa(mine.length) + " ماشین")));
-    })) : emptyBox("هنوز برندی ثبت نشده. اولین برند کلکسیونت را اضافه کن.", "افزودن برند", () => brandForm()),
+        h("div", { class: "meta" }, h("strong", { dir: "auto" }, b.name), h("small", {}, fa(mine.length) + L(" ماشین", " " + many(mine.length, "car")))));
+    })) : emptyBox(L("هنوز برندی ثبت نشده. اولین برند کلکسیونت را اضافه کن.", "No brands yet. Add the first brand of your collection."), L("افزودن برند", "Add brand"), () => brandForm()),
     window.localInstall && window.localInstall()
   ];
 }
-const SORTS = [["cheap", "ارزان‌ترین به گران‌ترین"], ["costly", "گران‌ترین به ارزان‌ترین"], ["name", "بر اساس حروف الفبا"], ["color", "بر اساس رنگ‌بندی"]];
+const SORTS = [["cheap", "ارزان‌ترین به گران‌ترین", "Price: low to high"], ["costly", "گران‌ترین به ارزان‌ترین", "Price: high to low"], ["name", "بر اساس حروف الفبا", "Alphabetical"], ["color", "بر اساس رنگ‌بندی", "By color"]];
 function sortedCars(how) {
   const list = [...S.cars], abc = new Intl.Collator(["fa", "en"], { numeric: true, sensitivity: "base" });
   const byName = (a, b) => abc.compare(a.name, b.name);
@@ -334,55 +377,58 @@ function sortedCars(how) {
 function viewAll() {
   const current = SORTS.find(s => s[0] === S.sort);
   const sorter = h("div", { class: "sort" },
-    h("button", { type: "button", id: "sortBtn", "aria-expanded": String(S.sortOpen), onclick: () => { S.sortOpen = !S.sortOpen; render(); } }, h("span", {}, current ? "مرتب‌سازی: " + current[1] : "مرتب‌سازی"), h("span", { "aria-hidden": "true" }, S.sortOpen ? "▴" : "▾")),
-    S.sortOpen && h("div", { class: "options" }, SORTS.map(([key, label]) => h("button", { type: "button", "aria-pressed": String(S.sort === key), onclick: () => { S.sort = key; S.sortOpen = false; keep("vayura-sort", key); render(); } }, label))));
+    h("button", { type: "button", id: "sortBtn", "aria-expanded": String(S.sortOpen), onclick: () => { S.sortOpen = !S.sortOpen; render(); } }, h("span", {}, current ? L("مرتب‌سازی: " + current[1], "Sort: " + current[2]) : L("مرتب‌سازی", "Sort")), h("span", { "aria-hidden": "true" }, S.sortOpen ? "▴" : "▾")),
+    S.sortOpen && h("div", { class: "options" }, SORTS.map(([key, faLabel, enLabel]) => h("button", { type: "button", "aria-pressed": String(S.sort === key), onclick: () => { S.sort = key; S.sortOpen = false; keep("vayura-sort", key); render(); } }, L(faLabel, enLabel)))));
   const list = sortedCars(S.sort), grid = cars => h("div", { class: "grid" }, cars.map(c => carCard(c, true)));
   let body;
-  if (!list.length) body = emptyBox("هنوز ماکتی ثبت نکرده‌ای.", "افزودن ماشین", () => carForm());
+  if (!list.length) body = emptyBox(L("هنوز ماکتی ثبت نکرده‌ای.", "You haven't added any models yet."), L("افزودن ماشین", "Add car"), () => carForm());
   else if (S.sort === "color") body = [...COLORS, null].map(col => {
     const group = list.filter(c => colorOf(c) === col);
-    return group.length > 0 && [h("h3", { class: "colorhead" }, col && h("span", { class: "swatch", style: "background:" + col.hex }), (col ? col.name : "رنگ نامشخص") + " (" + fa(group.length) + ")"), grid(group)];
+    return group.length > 0 && [h("h3", { class: "colorhead" }, col && h("span", { class: "swatch", style: "background:" + col.hex }), (col ? colorName(col) : L("رنگ نامشخص", "Unknown color")) + " (" + fa(group.length) + ")"), grid(group)];
   });
   else body = grid(list);
-  return [head("همه‌ی ماکت‌ها"), h("div", { class: "stats" }, h("span", {}, "تعداد: ", h("b", {}, fa(list.length)))), list.length > 1 && sorter, body];
+  return [head(L("همه‌ی ماکت‌ها", "All models")), h("div", { class: "stats" }, h("span", {}, L("تعداد: ", "Count: "), h("b", {}, fa(list.length)))), list.length > 1 && sorter, body];
 }
 function viewChannels() {
-  return [head("معرفی گپ و کانال"), CHANNELS.length ? CHANNELS.map(ch => {
+  return [head(L("معرفی گپ و کانال", "Groups and channels")), CHANNELS.length ? CHANNELS.map(ch => {
     const link = h("a", { href: "https://t.me/" + ch.id, target: "_blank", rel: "noopener" }, "@" + ch.id);
-    return h("div", { class: "panel row", style: "justify-content:space-between" }, h("div", {}, h("strong", { dir: "auto" }, ch.title), h("div", {}, ch.kind ? ch.kind + " · " : "", link)), h("button", { onclick: () => copyText("@" + ch.id, link) }, "کپی"));
-  }) : emptyBox("به‌زودی گپ‌ها و کانال‌ها اینجا معرفی می‌شوند.")];
+    return h("div", { class: "panel row", style: "justify-content:space-between" }, h("div", {}, h("strong", { dir: "auto" }, L(ch.title, ch.titleEn || ch.title)), h("div", {}, ch.kind ? (ch.kind === "channel" ? L("کانال", "Channel") : L("گپ", "Group")) + " · " : "", link)), h("button", { onclick: () => copyText("@" + ch.id, link) }, L("کپی", "Copy")));
+  }) : emptyBox(L("به‌زودی گپ‌ها و کانال‌ها اینجا معرفی می‌شوند.", "Groups and channels will be listed here soon."))];
 }
 function viewTools() {
   const off = text => h("button", { type: "button", disabled: true }, text);
-  return [head("تنظیمات فنی"), h("div", {}, "پشتیبان‌گیری و بازیابی کلکسیون"),
-    window.localTools ? window.localTools() : [h("div", { class: "panel row" }, off("گرفتن فایل پشتیبان"), off("بازیابی از پشتیبان")), h("div", { class: "warn", style: "margin-top:12px" }, "این دو دکمه در نسخه‌ی نصبی (لینک GitHub) فعال هستند.")]];
+  const lang = (code, text) => h("button", { type: "button", lang: code, "aria-pressed": String(LANG === code), onclick: () => setLang(code) }, text);
+  return [head(L("تنظیمات فنی", "Technical settings")),
+    h("div", {}, "زبان / Language"), h("div", { class: "panel row langs", style: "margin:0 0 20px" }, lang("fa", "فارسی"), lang("en", "English")),
+    h("div", {}, L("پشتیبان‌گیری و بازیابی کلکسیون", "Back up and restore your collection")),
+    window.localTools ? window.localTools() : [h("div", { class: "panel row" }, off(L("گرفتن فایل پشتیبان", "Save backup file")), off(L("بازیابی از پشتیبان", "Restore from backup"))), h("div", { class: "warn", style: "margin-top:12px" }, L("این دو دکمه در نسخه‌ی نصبی (لینک GitHub) فعال هستند.", "These two buttons work in the installed version (GitHub link)."))]];
 }
 function viewBrand(id) {
   const b = S.brands.find(x => x.id === id);
-  if (!b) return [emptyBox("این برند پیدا نشد.", "بازگشت", () => go("home"))];
+  if (!b) return [emptyBox(L("این برند پیدا نشد.", "Brand not found."), L("بازگشت", "Back"), () => go("home"))];
   const mine = S.cars.filter(c => c.brandId === id);
   const used = mine.length || S.goals.some(g => g.brandId === id);
-  return [h("button", { class: "link", onclick: () => go("home") }, "→ همه‌ی برندها"),
+  return [h("button", { class: "link", onclick: () => go("home") }, L("→ همه‌ی برندها", "← All brands")),
     b.photo && pic(b.photo, b.name, null, "brandpic banner", b.crop),
-    head(b.name, h("button", { onclick: () => brandForm(b) }, b.photo ? "ویرایش نام و عکس" : "افزودن عکس برند"),
-      !used && h("button", { class: "danger", onclick: () => confirmBox("برند «" + b.name + "» حذف شود؟", async () => { await S.db.doc("brands/" + id).delete(); if (b.photo) await dropPhotos([b.photo], id); go("home"); }) }, "حذف برند"),
-      h("button", { class: "primary", onclick: () => carForm({ brandId: id }) }, "افزودن ماشین")),
-    mine.length ? h("div", { class: "grid" }, mine.map(c => carCard(c))) : emptyBox("هنوز ماشینی از این برند ثبت نکرده‌ای.", "افزودن اولین ماشین", () => carForm({ brandId: id }))];
+    head(b.name, h("button", { onclick: () => brandForm(b) }, b.photo ? L("ویرایش نام و عکس", "Edit name and photo") : L("افزودن عکس برند", "Add brand photo")),
+      !used && h("button", { class: "danger", onclick: () => confirmBox(L("برند «" + b.name + "» حذف شود؟", "Delete the brand “" + b.name + "”?"), async () => { await S.db.doc("brands/" + id).delete(); if (b.photo) await dropPhotos([b.photo], id); go("home"); }) }, L("حذف برند", "Delete brand")),
+      h("button", { class: "primary", onclick: () => carForm({ brandId: id }) }, L("افزودن ماشین", "Add car"))),
+    mine.length ? h("div", { class: "grid" }, mine.map(c => carCard(c))) : emptyBox(L("هنوز ماشینی از این برند ثبت نکرده‌ای.", "No cars of this brand yet."), L("افزودن اولین ماشین", "Add the first car"), () => carForm({ brandId: id }))];
 }
 function viewCar(id) {
   const c = S.cars.find(x => x.id === id);
-  if (!c) return [emptyBox("این ماشین پیدا نشد.", "بازگشت", () => go("home"))];
+  if (!c) return [emptyBox(L("این ماشین پیدا نشد.", "Car not found."), L("بازگشت", "Back"), () => go("home"))];
   const ph = c.photos || [];
-  const slides = ph.map((p,i) => h("button", { "aria-label": "بزرگ‌نمایی عکس " + fa(i+1), onclick: () => lightbox(ph, i) }, fit(h("img", { src: src(p), alt: c.name + " - عکس " + fa(i+1) }), cropOf(c, p))));
-  const info = [["برند", brandName(c.brandId)], ["سری", c.series], ["رنگ", c.color], ["رنگ‌بندی", (colorOf(c) || {}).name], ["سال مدل", c.year && fa(c.year)], ["وضعیت", c.condition],
-    ["قیمت خرید", c.price != null && money(c.price)], ["تاریخ خرید", dateText(c.date)], ["تهیه از", c.source]];
-  return [h("button", { class: "link", onclick: () => go("brand-" + c.brandId) }, "→ " + brandName(c.brandId)),
-    head(c.name, h("button", { onclick: () => carForm(c) }, "ویرایش و عکس جدید"),
-      h("button", { class: "danger", onclick: () => confirmBox("«" + c.name + "» و عکس‌هایش حذف شود؟", async () => { const brand = c.brandId; await S.db.doc("cars/" + id).delete(); await dropPhotos(ph, id); go("brand-" + brand); }) }, "حذف")),
-    ph.length ? h("div", { class: "gallery" }, slides) : emptyBox("هنوز عکسی ندارد.", "افزودن عکس", () => carForm(c)),
-    ph.length > 1 && h("div", { class: "strip" }, ph.map((p,i) => h("button", { "aria-label": "عکس " + fa(i+1), onclick: () => slides[i].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }) }, fit(h("img", { src: src(p), alt: "" }), cropOf(c, p))))),
+  const slides = ph.map((p,i) => h("button", { "aria-label": L("بزرگ‌نمایی عکس ", "Enlarge photo ") + fa(i+1), onclick: () => lightbox(ph, i) }, fit(h("img", { src: src(p), alt: c.name + L(" - عکس ", " - photo ") + fa(i+1) }), cropOf(c, p))));
+  const info = [[L("برند", "Brand"), brandName(c.brandId)], [L("سری", "Series"), c.series], [L("رنگ", "Color"), c.color], [L("رنگ‌بندی", "Color group"), colorName(colorOf(c))], [L("سال مدل", "Model year"), c.year && fa(c.year)], [L("وضعیت", "Condition"), conditionText(c.condition)],
+    [L("قیمت خرید", "Price paid"), c.price != null && money(c.price)], [L("تاریخ خرید", "Purchase date"), dateText(c.date)], [L("تهیه از", "Source"), c.source]];
+  return [h("button", { class: "link", onclick: () => go("brand-" + c.brandId) }, L("→ ", "← ") + brandName(c.brandId)),
+    head(c.name, h("button", { onclick: () => carForm(c) }, L("ویرایش و عکس جدید", "Edit and add photos")),
+      h("button", { class: "danger", onclick: () => confirmBox(L("«" + c.name + "» و عکس‌هایش حذف شود؟", "Delete “" + c.name + "” and its photos?"), async () => { const brand = c.brandId; await S.db.doc("cars/" + id).delete(); await dropPhotos(ph, id); go("brand-" + brand); }) }, L("حذف", "Delete"))),
+    ph.length ? h("div", { class: "gallery" }, slides) : emptyBox(L("هنوز عکسی ندارد.", "No photos yet."), L("افزودن عکس", "Add photo"), () => carForm(c)),
+    ph.length > 1 && h("div", { class: "strip" }, ph.map((p,i) => h("button", { "aria-label": L("عکس ", "Photo ") + fa(i+1), onclick: () => slides[i].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }) }, fit(h("img", { src: src(p), alt: "" }), cropOf(c, p))))),
     h("div", { class: "panel" }, h("dl", {}, info.filter(r => r[1]).map(([k,v]) => [h("dt", {}, k), h("dd", { dir: "auto" }, v)]))),
-    c.description && h("div", { class: "panel" }, h("h3", {}, "درباره‌ی این ماشین"), h("div", { dir: "auto", style: "white-space:pre-wrap;overflow-wrap:anywhere" }, c.description))];
+    c.description && h("div", { class: "panel" }, h("h3", {}, L("درباره‌ی این ماشین", "About this car")), h("div", { dir: "auto", style: "white-space:pre-wrap;overflow-wrap:anywhere" }, c.description))];
 }
 function goalCard(g) {
   const dups = g.done ? [] : duplicates(g, g.id);
@@ -390,21 +436,21 @@ function goalCard(g) {
   const car = g.done && S.cars.find(c => c.id === g.carId);
   return h("div", { class: "card" }, h("span", { class: "slot" }), pic((g.photos || [])[0], g.name, null, null, cropOf(g, (g.photos || [])[0])),
     h("div", { class: "meta" }, h("strong", { dir: "auto" }, g.name), g.brandId && h("small", {}, brandName(g.brandId)), g.note && h("small", { dir: "auto" }, g.note),
-      g.done && h("span", { class: "badge ok" }, "رسیدی ✓"),
-      top && h("div", { class: "warn" }, top.kind === "car" ? (top.level === 2 ? "تکراری: این را داری" : "مشابهش را داری") : (top.level === 2 ? "دو بار در اهداف است" : "هدف مشابه داری"),
-        h("button", { onclick: () => top.kind === "car" ? go("car-" + top.o.id) : goalForm(top.o) }, "ببین")),
+      g.done && h("span", { class: "badge ok" }, L("رسیدی ✓", "Achieved ✓")),
+      top && h("div", { class: "warn" }, top.kind === "car" ? (top.level === 2 ? L("تکراری: این را داری", "Duplicate: you own this") : L("مشابهش را داری", "You own a similar one")) : (top.level === 2 ? L("دو بار در اهداف است", "Listed twice in goals") : L("هدف مشابه داری", "You have a similar goal")),
+        h("button", { onclick: () => top.kind === "car" ? go("car-" + top.o.id) : goalForm(top.o) }, L("ببین", "View"))),
       h("div", { class: "row", style: "margin-top:auto" },
-        !g.done && h("button", { class: "primary", onclick: () => carForm({ name: g.name, brandId: g.brandId, photos: g.photos, crops: g.crops, description: g.note }, g) }, "بهش رسیدم"),
-        !g.done && h("button", { onclick: () => goalForm(g) }, "ویرایش"),
-        car && h("button", { onclick: () => go("car-" + car.id) }, "دیدن ماشین"),
-        h("button", { class: "link danger", onclick: () => confirmBox("هدف «" + g.name + "» حذف شود؟", async () => { await S.db.doc("goals/" + g.id).delete(); await dropPhotos(g.photos || [], g.id); }) }, "حذف"))));
+        !g.done && h("button", { class: "primary", onclick: () => carForm({ name: g.name, brandId: g.brandId, photos: g.photos, crops: g.crops, description: g.note }, g) }, L("بهش رسیدم", "Got it")),
+        !g.done && h("button", { onclick: () => goalForm(g) }, L("ویرایش", "Edit")),
+        car && h("button", { onclick: () => go("car-" + car.id) }, L("دیدن ماشین", "See car")),
+        h("button", { class: "link danger", onclick: () => confirmBox(L("هدف «" + g.name + "» حذف شود؟", "Delete the goal “" + g.name + "”?"), async () => { await S.db.doc("goals/" + g.id).delete(); await dropPhotos(g.photos || [], g.id); }) }, L("حذف", "Delete")))));
 }
 function viewGoals() {
   const open = S.goals.filter(g => !g.done), done = S.goals.filter(g => g.done);
-  return [head("لیست اهداف", h("button", { class: "primary", onclick: () => goalForm() }, "هدف جدید")),
-    S.goals.length > 0 && h("div", { class: "stats" }, h("span", {}, "رسیده‌ای به ", h("b", {}, fa(done.length)), " از ", h("b", {}, fa(S.goals.length)), " هدف")),
-    open.length ? h("div", { class: "grid" }, open.map(goalCard)) : emptyBox("هدف بازی نداری. عکس ماشینی را که دنبالش هستی آپلود کن.", "افزودن هدف", () => goalForm()),
-    done.length > 0 && [h("h2", { style: "margin:24px 0 12px" }, "رسیده‌ها"), h("div", { class: "grid" }, done.map(goalCard))]];
+  return [head(L("لیست اهداف", "Goals list"), h("button", { class: "primary", onclick: () => goalForm() }, L("هدف جدید", "New goal"))),
+    S.goals.length > 0 && h("div", { class: "stats" }, h("span", {}, L("رسیده‌ای به ", "Achieved "), h("b", {}, fa(done.length)), L(" از ", " of "), h("b", {}, fa(S.goals.length)), L(" هدف", " " + many(S.goals.length, "goal")))),
+    open.length ? h("div", { class: "grid" }, open.map(goalCard)) : emptyBox(L("هدف بازی نداری. عکس ماشینی را که دنبالش هستی آپلود کن.", "No open goals. Upload a photo of the car you're looking for."), L("افزودن هدف", "Add goal"), () => goalForm()),
+    done.length > 0 && [h("h2", { style: "margin:24px 0 12px" }, L("رسیده‌ها", "Achieved")), h("div", { class: "grid" }, done.map(goalCard))]];
 }
 function render() {
   if (!S.db || !(S.loaded.brands && S.loaded.cars && S.loaded.goals)) return;
@@ -422,30 +468,30 @@ function render() {
 let busy = false;
 function closeLayer() { if (!busy) $("#layer").replaceChildren(); }
 function sheet(title, ...body) {
-  const box = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": title }, h("div", { class: "top", style: "margin:0" }, h("h2", {}, title), h("button", { type: "button", onclick: closeLayer }, "بستن")), body);
+  const box = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": title }, h("div", { class: "top", style: "margin:0" }, h("h2", {}, title), h("button", { type: "button", onclick: closeLayer }, L("بستن", "Close"))), body);
   $("#layer").replaceChildren(h("div", { class: "overlay" }, box));
 }
 function confirmBox(question, action) {
   const err = h("div", { class: "error", role: "alert" });
-  const yes = h("button", { class: "primary", onclick: async () => { yes.disabled = true; try { await action(); closeLayer(); } catch (e) { yes.disabled = false; err.textContent = errText(e); } } }, "بله، حذف شود");
-  sheet("حذف", h("div", { dir: "auto" }, question), err, h("div", { class: "row" }, yes, h("button", { onclick: closeLayer }, "نه، بماند")));
+  const yes = h("button", { class: "primary", onclick: async () => { yes.disabled = true; try { await action(); closeLayer(); } catch (e) { yes.disabled = false; err.textContent = errText(e); } } }, L("بله، حذف شود", "Yes, delete"));
+  sheet(L("حذف", "Delete"), h("div", { dir: "auto" }, question), err, h("div", { class: "row" }, yes, h("button", { onclick: closeLayer }, L("نه، بماند", "No, keep it"))));
 }
 function lightbox(ids, i) {
   const img = h("img", { alt: "" }), count = h("div", { style: "color:#fff" });
-  const show = n => { i = (n + ids.length) % ids.length; img.src = src(ids[i]); count.textContent = fa(i+1) + " از " + fa(ids.length); };
-  $("#layer").replaceChildren(h("div", { class: "light" }, img, count, h("div", { class: "row" }, ids.length > 1 && h("button", { onclick: () => show(i-1) }, "قبلی"), h("button", { onclick: closeLayer }, "بستن"), ids.length > 1 && h("button", { onclick: () => show(i+1) }, "بعدی"))));
+  const show = n => { i = (n + ids.length) % ids.length; img.src = src(ids[i]); count.textContent = fa(i+1) + L(" از ", " of ") + fa(ids.length); };
+  $("#layer").replaceChildren(h("div", { class: "light" }, img, count, h("div", { class: "row" }, ids.length > 1 && h("button", { onclick: () => show(i-1) }, L("قبلی", "Previous")), h("button", { onclick: closeLayer }, L("بستن", "Close")), ids.length > 1 && h("button", { onclick: () => show(i+1) }, L("بعدی", "Next")))));
   show(i);
 }
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const c = $(".crop .cancel"); if (c) c.click(); else closeLayer(); });
 function cropEditor(url, crop, done, whole, closed) {
   const probe = new Image();
-  probe.onerror = () => { toast("این عکس باز نشد."); if (closed) closed(); };
+  probe.onerror = () => { toast(L("این عکس باز نشد.", "This photo did not open.")); if (closed) closed(); };
   probe.onload = () => {
     const r = probe.naturalWidth / probe.naturalHeight, F = 4 / 3;
     const cw = r > F ? r / F : 1, ch = r > F ? 1 : F / r, min = Math.min(1 / cw, 1 / ch), max = 5;
     let z, x, y;
     const img = h("img", { src: url, alt: "", draggable: "false" });
-    const stage = h("div", { class: "stage", tabindex: "0", "aria-label": "کادر عکس. با کشیدن یا کلیدهای جهت جابه‌جا کن" }, img);
+    const stage = h("div", { class: "stage", tabindex: "0", "aria-label": L("کادر عکس. با کشیدن یا کلیدهای جهت جابه‌جا کن", "Photo frame. Drag or use the arrow keys to move") }, img);
     const slider = h("input", { type: "range", id: "f-zoom", min: String(min), max: String(max), step: "0.001" });
     /* any point of the photo can be brought to the centre of the frame */
     const paint = () => { const w = cw * z, hh = ch * z; x = Math.min(.5, Math.max(.5 - w, x)); y = Math.min(.5, Math.max(.5 - hh, y)); fit(img, { x, y, w, h: hh }); slider.value = z; };
@@ -465,13 +511,13 @@ function cropEditor(url, crop, done, whole, closed) {
     stage.onpointerup = stage.onpointercancel = e => fingers.delete(e.pointerId);
     stage.onwheel = e => { e.preventDefault(); zoom(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); };
     stage.onkeydown = e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (d) { e.preventDefault(); move(...d); } };
-    const box = h("div", { class: "crop", role: "dialog", "aria-modal": "true", "aria-label": "تنظیم جای عکس" });
+    const box = h("div", { class: "crop", role: "dialog", "aria-modal": "true", "aria-label": L("تنظیم جای عکس", "Position the photo") });
     const round = n => Math.round(n * 10000) / 10000;
     const shut = () => { box.remove(); if (closed) closed(); };
-    box.append(h("h2", {}, "تنظیم جای عکس"), h("div", {}, "عکس را بکش تا سوژه وسط خط‌چین‌ها بیفتد. با دو انگشت یا نوار پایین بزرگ و کوچکش کن. اگر کنار کادر خالی ماند، عکس را بزرگ‌تر کن."), stage,
-      h("label", {}, "اندازه", slider),
-      h("div", { class: "row" }, h("button", { type: "button", onclick: () => center(1) }, "پر کردن کادر"), h("button", { type: "button", onclick: () => center(min) }, "نمایش کل عکس")),
-      h("div", { class: "row" }, h("button", { type: "button", class: "primary", onclick: () => { done({ x: round(x), y: round(y), w: round(cw * z), h: round(ch * z) }); shut(); } }, "تأیید"), h("button", { type: "button", class: "cancel", onclick: () => shut() }, "انصراف")));
+    box.append(h("h2", {}, L("تنظیم جای عکس", "Position the photo")), h("div", {}, L("عکس را بکش تا سوژه وسط خط‌چین‌ها بیفتد. با دو انگشت یا نوار پایین بزرگ و کوچکش کن. اگر کنار کادر خالی ماند، عکس را بزرگ‌تر کن.", "Drag the photo until the subject sits on the centre lines. Pinch or use the slider to resize. If a gap shows at the edge, make the photo larger.")), stage,
+      h("label", {}, L("اندازه", "Size"), slider),
+      h("div", { class: "row" }, h("button", { type: "button", onclick: () => center(1) }, L("پر کردن کادر", "Fill frame")), h("button", { type: "button", onclick: () => center(min) }, L("نمایش کل عکس", "Show whole photo"))),
+      h("div", { class: "row" }, h("button", { type: "button", class: "primary", onclick: () => { done({ x: round(x), y: round(y), w: round(cw * z), h: round(ch * z) }); shut(); } }, L("تأیید", "Done")), h("button", { type: "button", class: "cancel", onclick: () => shut() }, L("انصراف", "Cancel"))));
     $("#layer").append(box);
     if (crop) { z = crop.w / cw; x = crop.x; y = crop.y; paint(); } else center(whole ? min : 1);
   };
@@ -481,11 +527,11 @@ function cropEditor(url, crop, done, whole, closed) {
 const input = (id, value, extra) => h("input", { id, value: value == null ? "" : String(value), dir: "auto", maxlength: "120", ...extra });
 const field = (label, el) => h("label", {}, label, el);
 function brandSelect(value, optional) {
-  const sel = h("select", { id: "f-brand" }, h("option", { value: "" }, optional ? "فرقی ندارد" : "انتخاب برند"), S.brands.map(b => h("option", { value: b.id }, b.name)), h("option", { value: "+" }, "+ برند جدید…"));
+  const sel = h("select", { id: "f-brand" }, h("option", { value: "" }, optional ? L("فرقی ندارد", "Any brand") : L("انتخاب برند", "Choose a brand")), S.brands.map(b => h("option", { value: b.id }, b.name)), h("option", { value: "+" }, L("+ برند جدید…", "+ New brand…")));
   sel.value = S.brands.some(b => b.id === value) ? value : "";
-  const name = input("f-newbrand", "", { placeholder: "نام برند جدید", hidden: true, "aria-label": "نام برند جدید" });
+  const name = input("f-newbrand", "", { placeholder: L("نام برند جدید", "New brand name"), hidden: true, "aria-label": L("نام برند جدید", "New brand name") });
   sel.onchange = () => { name.hidden = sel.value !== "+"; };
-  return { el: h("div", { class: "field" }, field("برند", sel), name), sel, name,
+  return { el: h("div", { class: "field" }, field(L("برند", "Brand"), sel), name), sel, name,
     draft: () => sel.value === "+" ? ((S.brands.find(b => norm(b.name) === norm(name.value)) || {}).id || "") : sel.value,
     async resolve() {
       if (sel.value !== "+") return sel.value;
@@ -495,38 +541,38 @@ function brandSelect(value, optional) {
     } };
 }
 function brandForm(b) {
-  const name = input("f-bname", b && b.name, { placeholder: "مثلاً Tomica" }), err = h("div", { class: "error", role: "alert" });
-  const label = b ? "ذخیره‌ی برند" : "افزودن برند";
+  const name = input("f-bname", b && b.name, { placeholder: L("مثلاً Tomica", "e.g. Tomica") }), err = h("div", { class: "error", role: "alert" });
+  const label = b ? L("ذخیره‌ی برند", "Save brand") : L("افزودن برند", "Add brand");
   const btn = h("button", { class: "primary", type: "submit" }, label);
   let photo = b && b.photo ? { id: b.photo, preview: src(b.photo), crop: b.crop } : null, reading = false;
   const preview = h("div", { class: "field" });
-  const draw = () => preview.replaceChildren(...(photo ? [h("div", { class: "thumb brandpic banner", style: "width:100%" }, fit(h("img", { src: photo.preview, alt: "عکس برند" }), photo.crop)),
-    h("button", { type: "button", class: "adjust", onclick: () => cropEditor(photo.preview, photo.crop, c => { photo.crop = c; draw(); }, true) }, "تنظیم جای عکس"),
-    h("button", { type: "button", class: "link danger", onclick: () => { photo = null; draw(); } }, "برداشتن عکس")] : []));
+  const draw = () => preview.replaceChildren(...(photo ? [h("div", { class: "thumb brandpic banner", style: "width:100%" }, fit(h("img", { src: photo.preview, alt: L("عکس برند", "Brand photo") }), photo.crop)),
+    h("button", { type: "button", class: "adjust", onclick: () => cropEditor(photo.preview, photo.crop, c => { photo.crop = c; draw(); }, true) }, L("تنظیم جای عکس", "Position photo")),
+    h("button", { type: "button", class: "link danger", onclick: () => { photo = null; draw(); } }, L("برداشتن عکس", "Remove photo"))] : []));
   const file = h("input", { type: "file", accept: "image/*", id: "f-bphoto", onchange: async () => {
     const f = file.files[0]; file.value = ""; if (!f) return;
     reading = true; err.textContent = "";
     try { const blob = await shrink(f); const item = { blob, preview: URL.createObjectURL(blob) }; photo = item; draw(); if (file.isConnected) cropEditor(item.preview, undefined, c => { item.crop = c; draw(); }, true); }
-    catch (e) { err.textContent = "عکس خوانده نشد. فرمت JPG یا PNG انتخاب کن."; }
+    catch (e) { err.textContent = L("عکس خوانده نشد. فرمت JPG یا PNG انتخاب کن.", "The photo could not be read. Choose a JPG or PNG."); }
     reading = false;
   } });
   draw();
-  sheet(b ? "ویرایش برند" : "برند جدید", h("form", { class: "field", style: "gap:12px", onsubmit: async e => {
+  sheet(b ? L("ویرایش برند", "Edit brand") : L("برند جدید", "New brand"), h("form", { class: "field", style: "gap:12px", onsubmit: async e => {
     e.preventDefault(); if (busy) return; const n = name.value.trim();
-    if (!n) return void (err.textContent = "نام برند را بنویس.");
-    if (S.brands.some(x => x.id !== (b && b.id) && norm(x.name) === norm(n))) return void (err.textContent = "این برند از قبل هست.");
-    if (reading) return void (err.textContent = "عکس هنوز آماده می‌شود. چند لحظه بعد بزن.");
+    if (!n) return void (err.textContent = L("نام برند را بنویس.", "Enter the brand name."));
+    if (S.brands.some(x => x.id !== (b && b.id) && norm(x.name) === norm(n))) return void (err.textContent = L("این برند از قبل هست.", "This brand already exists."));
+    if (reading) return void (err.textContent = L("عکس هنوز آماده می‌شود. چند لحظه بعد بزن.", "The photo is still being prepared. Try again in a moment."));
     busy = true; btn.disabled = true;
     try {
-      if (photo && !photo.id) { btn.textContent = "آپلود عکس…"; const r = await S.assets.upload(photo.blob, { type: "image/jpeg" }); photo.id = r.id; S.urls[r.id] = r.url; }
+      if (photo && !photo.id) { btn.textContent = L("آپلود عکس…", "Uploading photo…"); const r = await S.assets.upload(photo.blob, { type: "image/jpeg" }); photo.id = r.id; S.urls[r.id] = r.url; }
       const ref = b ? S.db.doc("brands/" + b.id) : S.db.collection("brands").doc();
       const data = { name: n, createdAt: b ? b.createdAt : Date.now() };
       if (photo) { data.photo = photo.id; if (photo.crop) data.crop = photo.crop; }
       await ref.set(data); busy = false; closeLayer();
       if (b && b.photo && b.photo !== data.photo) dropPhotos([b.photo], b.id);
     } catch (x) { busy = false; btn.disabled = false; btn.textContent = label; err.textContent = errText(x); }
-  } }, field("نام برند", name),
-    h("div", { class: "field" }, "عکس برند (اختیاری)", S.assets ? h("label", { class: "filebtn" }, "انتخاب عکس برند", file) : h("div", { class: "warn" }, "در این نما آپلود عکس در دسترس نیست."), preview),
+  } }, field(L("نام برند", "Brand name"), name),
+    h("div", { class: "field" }, L("عکس برند (اختیاری)", "Brand photo (optional)"), S.assets ? h("label", { class: "filebtn" }, L("انتخاب عکس برند", "Choose brand photo"), file) : h("div", { class: "warn" }, L("در این نما آپلود عکس در دسترس نیست.", "Photo upload isn't available in this view.")), preview),
     err, btn));
   if (!b) name.focus();
 }
@@ -551,15 +597,15 @@ function photoPicker(initial, error, crops) {
   const items = (initial || []).map(id => ({ id, preview: src(id), crop: crops && crops[id] }));
   const grid = h("div", { class: "previews" });
   let pending = 0;
-  const draw = () => grid.replaceChildren(...items.map((p,i) => h("figure", {}, h("div", { class: "thumb" }, fit(h("img", { src: p.preview, alt: "عکس " + fa(i+1) }), p.crop)),
-    h("button", { type: "button", class: "adjust", onclick: () => cropEditor(p.preview, p.crop, c => { p.crop = c; draw(); }) }, "تنظیم جا"),
-    i === 0 ? h("small", {}, "عکس اصلی") : h("button", { type: "button", onclick: () => { items.splice(i,1); items.unshift(p); draw(); } }, "اصلی شود"),
-    h("button", { type: "button", class: "danger", onclick: () => { items.splice(i,1); draw(); } }, "برداشتن"))));
+  const draw = () => grid.replaceChildren(...items.map((p,i) => h("figure", {}, h("div", { class: "thumb" }, fit(h("img", { src: p.preview, alt: L("عکس ", "Photo ") + fa(i+1) }), p.crop)),
+    h("button", { type: "button", class: "adjust", onclick: () => cropEditor(p.preview, p.crop, c => { p.crop = c; draw(); }) }, L("تنظیم جا", "Position")),
+    i === 0 ? h("small", {}, L("عکس اصلی", "Main photo")) : h("button", { type: "button", onclick: () => { items.splice(i,1); items.unshift(p); draw(); } }, L("اصلی شود", "Make main")),
+    h("button", { type: "button", class: "danger", onclick: () => { items.splice(i,1); draw(); } }, L("برداشتن", "Remove")))));
   const file = h("input", { type: "file", accept: "image/*", multiple: true, id: "f-photos", onchange: async () => {
     const files = [...file.files]; file.value = ""; pending++; const added = [];
     for (const f of files) {
       try { const blob = await shrink(f); const item = { blob, preview: URL.createObjectURL(blob) }; items.push(item); added.push(item); draw(); }
-      catch (e) { error.textContent = "عکس «" + f.name + "» خوانده نشد. فرمت JPG یا PNG انتخاب کن."; }
+      catch (e) { error.textContent = L("عکس «" + f.name + "» خوانده نشد. فرمت JPG یا PNG انتخاب کن.", "“" + f.name + "” could not be read. Choose a JPG or PNG."); }
     }
     pending--;
     /* open the position editor for each new photo, one after another */
@@ -567,37 +613,37 @@ function photoPicker(initial, error, crops) {
     next();
   } });
   draw();
-  return { el: h("div", { class: "field" }, "عکس‌ها (از هر زاویه که می‌خواهی)", S.assets ? h("label", { class: "filebtn" }, "انتخاب عکس", file) : h("div", { class: "warn" }, "در این نما آپلود عکس در دسترس نیست."), grid),
+  return { el: h("div", { class: "field" }, L("عکس‌ها (از هر زاویه که می‌خواهی)", "Photos (any angle you like)"), S.assets ? h("label", { class: "filebtn" }, L("انتخاب عکس", "Choose photos"), file) : h("div", { class: "warn" }, L("در این نما آپلود عکس در دسترس نیست.", "Photo upload isn't available in this view.")), grid),
     items, ready: () => pending === 0,
     crops: () => Object.fromEntries(items.filter(p => p.id && p.crop).map(p => [p.id, p.crop])),
     async upload(progress) {
       let n = 0; const total = items.filter(p => !p.id).length;
-      for (const p of items) if (!p.id) { progress("آپلود عکس " + fa(++n) + " از " + fa(total) + "…"); const r = await S.assets.upload(p.blob, { type: "image/jpeg" }); p.id = r.id; S.urls[r.id] = r.url; }
+      for (const p of items) if (!p.id) { progress(L("آپلود عکس ", "Uploading photo ") + fa(++n) + L(" از ", " of ") + fa(total) + "…"); const r = await S.assets.upload(p.blob, { type: "image/jpeg" }); p.id = r.id; S.urls[r.id] = r.url; }
       return items.map(p => p.id);
     } };
 }
 function dupNote(box, item, skip) {
   const m = item.name.trim() ? duplicates(item, skip).slice(0,4) : [];
   box.hidden = !m.length;
-  box.replaceChildren(h("strong", {}, m.some(x => x.level === 2) ? "هشدار: تکراری است" : "هشدار: مورد مشابه داری"),
+  box.replaceChildren(h("strong", {}, m.some(x => x.level === 2) ? L("هشدار: تکراری است", "Warning: this is a duplicate") : L("هشدار: مورد مشابه داری", "Warning: you have a similar one")),
     ...m.map(x => h("div", { class: "row", style: "margin-top:6px;flex-wrap:nowrap" }, (x.o.photos || [])[0] && h("span", { class: "mini" }, fit(h("img", { src: src(x.o.photos[0]), alt: "" }), cropOf(x.o, x.o.photos[0]))),
-      h("span", { dir: "auto" }, x.o.name + " · " + brandName(x.o.brandId) + (x.kind === "car" ? " (در کلکسیون)" : " (در اهداف)")))));
+      h("span", { dir: "auto" }, x.o.name + " · " + brandName(x.o.brandId) + (x.kind === "car" ? L(" (در کلکسیون)", " (in collection)") : L(" (در اهداف)", " (in goals)"))))));
   return m;
 }
 
 /* ---------- forms ---------- */
 function goalForm(g) {
   const err = h("div", { class: "error", role: "alert" }), warn = h("div", { class: "warn", role: "status" });
-  const name = input("f-name", g && g.name, { placeholder: "مثلاً Toyota Supra" }), brand = brandSelect(g && g.brandId, true);
+  const name = input("f-name", g && g.name, { placeholder: L("مثلاً Toyota Supra", "e.g. Toyota Supra") }), brand = brandSelect(g && g.brandId, true);
   const note = input("f-note", g && g.note, { maxlength: "500" }), photos = photoPicker(g && g.photos, err, g && g.crops);
   const btn = h("button", { class: "primary", type: "submit" });
   let strong = false;
-  const check = () => { const m = dupNote(warn, { name: name.value, brandId: brand.draft() }, g && g.id); strong = m.some(x => x.level === 2); btn.textContent = strong ? "با اینکه تکراری است، ذخیره کن" : "ذخیره‌ی هدف"; };
+  const check = () => { const m = dupNote(warn, { name: name.value, brandId: brand.draft() }, g && g.id); strong = m.some(x => x.level === 2); btn.textContent = strong ? L("با اینکه تکراری است، ذخیره کن", "Save even though it is a duplicate") : L("ذخیره‌ی هدف", "Save goal"); };
   [name, brand.sel, brand.name].forEach(el => el.addEventListener("input", check));
-  sheet(g ? "ویرایش هدف" : "هدف جدید", h("form", { class: "field", style: "gap:12px", onsubmit: async e => {
+  sheet(g ? L("ویرایش هدف", "Edit goal") : L("هدف جدید", "New goal"), h("form", { class: "field", style: "gap:12px", onsubmit: async e => {
     e.preventDefault(); if (busy) return; err.textContent = "";
-    if (!name.value.trim()) return void (err.textContent = "نام ماشین را بنویس تا تکراری بودنش بررسی شود.");
-    if (!photos.ready()) return void (err.textContent = "عکس‌ها هنوز آماده می‌شوند. چند لحظه بعد بزن.");
+    if (!name.value.trim()) return void (err.textContent = L("نام ماشین را بنویس تا تکراری بودنش بررسی شود.", "Enter the car name so duplicates can be checked."));
+    if (!photos.ready()) return void (err.textContent = L("عکس‌ها هنوز آماده می‌شوند. چند لحظه بعد بزن.", "Photos are still being prepared. Try again in a moment."));
     busy = true; btn.disabled = true;
     try {
       const ids = await photos.upload(t => btn.textContent = t), brandId = await brand.resolve();
@@ -605,7 +651,7 @@ function goalForm(g) {
       await ref.set({ name: name.value.trim(), brandId, note: note.value.trim(), photos: ids, crops: photos.crops(), done: false, createdAt: g ? g.createdAt : Date.now() });
       busy = false; closeLayer(); if (g) dropPhotos((g.photos || []).filter(x => !ids.includes(x)), g.id);
     } catch (x) { busy = false; btn.disabled = false; check(); err.textContent = errText(x); }
-  } }, field("نام ماشین", name), brand.el, photos.el, field("یادداشت", note), warn, err, btn));
+  } }, field(L("نام ماشین", "Car name"), name), brand.el, photos.el, field(L("یادداشت", "Note"), note), warn, err, btn));
   check();
 }
 function dateSelects(value) {
@@ -613,43 +659,43 @@ function dateSelects(value) {
   try { nowY = parseInt(latinDigits(new Intl.DateTimeFormat("en-US-u-ca-persian", { year: "numeric" }).format(new Date())), 10) || nowY; } catch (e) {}
   const [y,m,d] = (value || "").split("/").map(Number);
   const sel = (id, label, opts, v) => { const s = h("select", { id, "aria-label": label }, h("option", { value: "" }, label), opts.map(([a,b]) => h("option", { value: String(a) }, b))); s.value = v ? String(v) : ""; return s; };
-  const D = sel("f-day", "روز", Array.from({ length: 31 }, (_,i) => [i+1, fa(i+1)]), d);
-  const M = sel("f-month", "ماه", MONTHS.map((n,i) => [i+1, n]), m);
-  const Y = sel("f-year-bought", "سال", Array.from({ length: 41 }, (_,i) => [nowY-i, fa(nowY-i)]), y);
-  return { el: h("div", { class: "field" }, "تاریخ خرید", h("div", { class: "date" }, D, M, Y)),
+  const D = sel("f-day", L("روز", "Day"), Array.from({ length: 31 }, (_,i) => [i+1, fa(i+1)]), d);
+  const M = sel("f-month", L("ماه", "Month"), months().map((n,i) => [i+1, n]), m);
+  const Y = sel("f-year-bought", L("سال", "Year"), Array.from({ length: 41 }, (_,i) => [nowY-i, fa(nowY-i)]), y);
+  return { el: h("div", { class: "field" }, L("تاریخ خرید", "Purchase date"), h("div", { class: "date" }, D, M, Y)),
     value() { const dd = +D.value, mm = +M.value, yy = +Y.value; if (!dd && !mm && !yy) return ""; if (!yy || (dd && !mm)) return null; if ((mm > 6 && dd > 30)) return null; return [yy, mm || 0, dd || 0].join("/"); } };
 }
 function carForm(c, goal) {
   const editing = c && c.id; c = c || {};
   const err = h("div", { class: "error", role: "alert" }), warn = h("div", { class: "warn", role: "status" });
-  const name = input("f-name", c.name, { placeholder: "مثلاً Toyota Supra" }), brand = brandSelect(c.brandId);
+  const name = input("f-name", c.name, { placeholder: L("مثلاً Toyota Supra", "e.g. Toyota Supra") }), brand = brandSelect(c.brandId);
   const photos = photoPicker(c.photos, err, c.crops), date = dateSelects(c.date);
   const series = input("f-series", c.series), color = input("f-color", c.color), year = input("f-year", c.year, { inputmode: "numeric", maxlength: "4" });
-  const cond = h("select", { id: "f-cond" }, ["", "داخل بلیستر / جعبه", "باز شده"].map(v => h("option", { value: v }, v || "نامشخص"))); cond.value = c.condition || "";
+  const cond = h("select", { id: "f-cond" }, CONDITIONS.map(([v, faText, enText]) => h("option", { value: v }, L(faText, enText)))); cond.value = c.condition || "";
   const priceHint = h("small", {});
   const price = input("f-price", c.price, { inputmode: "numeric", dir: "ltr", maxlength: "15" });
   const readPrice = () => { const t = latinDigits(price.value).replace(/[,٬،\s]/g, ""); return t === "" ? undefined : /^\d+$/.test(t) ? Number(t) : null; };
   const hint = () => { const p = readPrice(); priceHint.textContent = p == null ? "" : money(p); }; price.oninput = hint; hint();
-  const source = input("f-source", c.source, { placeholder: "فروشگاه، پیج یا شخص" });
+  const source = input("f-source", c.source, { placeholder: L("فروشگاه، پیج یا شخص", "Shop, page or person") });
   const desc = h("textarea", { id: "f-desc", dir: "auto", maxlength: "3000" }, c.description || "");
-  const btn = h("button", { class: "primary", type: "submit" }, "ذخیره‌ی ماشین");
+  const btn = h("button", { class: "primary", type: "submit" }, L("ذخیره‌ی ماشین", "Save car"));
   const colorHint = h("div", { class: "row", role: "status", id: "colorHint" });
-  const showColor = () => { const col = colorOf({ color: color.value, description: desc.value, name: name.value }); colorHint.replaceChildren(...(col ? [h("span", { class: "swatch", style: "background:" + col.hex }), h("small", {}, "رنگ تشخیص‌داده‌شده برای مرتب‌سازی: " + col.name)] : [h("small", {}, "برای مرتب‌سازی رنگی، نام رنگ را در «رنگ» یا توضیحات بنویس.")])); };
+  const showColor = () => { const col = colorOf({ color: color.value, description: desc.value, name: name.value }); colorHint.replaceChildren(...(col ? [h("span", { class: "swatch", style: "background:" + col.hex }), h("small", {}, L("رنگ تشخیص‌داده‌شده برای مرتب‌سازی: ", "Color detected for sorting: ") + colorName(col))] : [h("small", {}, L("برای مرتب‌سازی رنگی، نام رنگ را در «رنگ» یا توضیحات بنویس.", "To sort by color, write the color name in Color or the description."))])); };
   [color, desc, name].forEach(el => el.addEventListener("input", showColor)); showColor();
   const check = () => { if (editing) return void (warn.hidden = true);
     const item = { name: name.value, brandId: brand.draft() };
     const m = item.name.trim() ? duplicates(item).filter(x => x.kind === "car").slice(0,4) : [];
     warn.hidden = !m.length;
-    warn.replaceChildren(h("strong", {}, "مشابه این را در کلکسیون داری:"), ...m.map(x => h("div", { dir: "auto" }, x.o.name + " · " + brandName(x.o.brandId)))); };
+    warn.replaceChildren(h("strong", {}, L("مشابه این را در کلکسیون داری:", "You already have something similar:")), ...m.map(x => h("div", { dir: "auto" }, x.o.name + " · " + brandName(x.o.brandId)))); };
   [name, brand.sel, brand.name].forEach(el => el.addEventListener("input", check));
-  sheet(goal ? "رسیدن به هدف" : editing ? "ویرایش ماشین" : "ماشین جدید", h("form", { class: "field", style: "gap:12px", onsubmit: async e => {
+  sheet(goal ? L("رسیدن به هدف", "Goal achieved") : editing ? L("ویرایش ماشین", "Edit car") : L("ماشین جدید", "New car"), h("form", { class: "field", style: "gap:12px", onsubmit: async e => {
     e.preventDefault(); if (busy) return; err.textContent = "";
     const p = readPrice(), when = date.value();
-    if (!name.value.trim()) return void (err.textContent = "نام ماشین را بنویس.");
-    if (!brand.sel.value || (brand.sel.value === "+" && !brand.name.value.trim())) return void (err.textContent = "برند را انتخاب کن.");
-    if (p === null) return void (err.textContent = "قیمت را فقط با عدد بنویس.");
-    if (when === null) return void (err.textContent = "تاریخ خرید کامل یا درست نیست.");
-    if (!photos.ready()) return void (err.textContent = "عکس‌ها هنوز آماده می‌شوند. چند لحظه بعد بزن.");
+    if (!name.value.trim()) return void (err.textContent = L("نام ماشین را بنویس.", "Enter the car name."));
+    if (!brand.sel.value || (brand.sel.value === "+" && !brand.name.value.trim())) return void (err.textContent = L("برند را انتخاب کن.", "Choose a brand."));
+    if (p === null) return void (err.textContent = L("قیمت را فقط با عدد بنویس.", "Enter the price using digits only."));
+    if (when === null) return void (err.textContent = L("تاریخ خرید کامل یا درست نیست.", "The purchase date is incomplete or invalid."));
+    if (!photos.ready()) return void (err.textContent = L("عکس‌ها هنوز آماده می‌شوند. چند لحظه بعد بزن.", "Photos are still being prepared. Try again in a moment."));
     busy = true; btn.disabled = true;
     try {
       const ids = await photos.upload(t => btn.textContent = t), brandId = await brand.resolve();
@@ -661,10 +707,10 @@ function carForm(c, goal) {
       busy = false; go("car-" + ref.id);
       const before = (goal ? goal.photos : c.photos) || [];
       dropPhotos(before.filter(x => !ids.includes(x)), goal ? goal.id : c.id);
-    } catch (x) { busy = false; btn.disabled = false; btn.textContent = "ذخیره‌ی ماشین"; err.textContent = errText(x); }
-  } }, field("نام ماشین", name), brand.el, warn, photos.el,
-    h("div", { class: "two" }, field("سری", series), field("رنگ", color), field("سال مدل", year), field("وضعیت", cond)),
-    field("قیمت خرید (تومان)", price), priceHint, date.el, field("از کجا تهیه شد", source), field("توضیحات", desc), colorHint, err, btn));
+    } catch (x) { busy = false; btn.disabled = false; btn.textContent = L("ذخیره‌ی ماشین", "Save car"); err.textContent = errText(x); }
+  } }, field(L("نام ماشین", "Car name"), name), brand.el, warn, photos.el,
+    h("div", { class: "two" }, field(L("سری", "Series"), series), field(L("رنگ", "Color"), color), field(L("سال مدل", "Model year"), year), field(L("وضعیت", "Condition"), cond)),
+    field(L("قیمت خرید (تومان)", "Price paid (Toman)"), price), priceHint, date.el, field(L("از کجا تهیه شد", "Where you got it"), source), field(L("توضیحات", "Description"), desc), colorHint, err, btn));
   check();
 }
 
@@ -673,14 +719,16 @@ async function start() {
   const fail = t => $("#main").replaceChildren(h("div", { class: "empty" }, t));
   const use = n => window.claude && window.claude.use ? window.claude.use(n) : Promise.resolve(null);
   const [db, assets] = await Promise.all([use("db"), use("assets")]);
-  if (!db) return fail("حافظه‌ی برنامه باز نشد. حالت ناشناس مرورگر را ببند و دوباره باز کن.");
+  if (!db) return fail(L("حافظه‌ی برنامه باز نشد. حالت ناشناس مرورگر را ببند و دوباره باز کن.", "The app's storage could not be opened. Leave private browsing and open it again."));
   S.db = db; S.assets = assets; S.route = location.hash.slice(1) || "home";
-  const timer = setTimeout(() => { if (!(S.loaded.brands && S.loaded.cars && S.loaded.goals)) fail("هنوز به اطلاعات دسترسی نیست. اینترنت را بررسی کن؛ با وصل شدن نمایش داده می‌شود."); }, 10000);
+  const timer = setTimeout(() => { if (!(S.loaded.brands && S.loaded.cars && S.loaded.goals)) fail(L("هنوز به اطلاعات دسترسی نیست. اینترنت را بررسی کن؛ با وصل شدن نمایش داده می‌شود.", "Your data isn't reachable yet. Check your internet; it will appear once connected.")); }, 10000);
   for (const key of ["brands","cars","goals"]) db.collection(key).onSnapshot(snap => {
     S[key] = snap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a,b) => key === "brands" ? a.createdAt - b.createdAt : b.createdAt - a.createdAt);
     S.loaded[key] = true; if (S.loaded.brands && S.loaded.cars && S.loaded.goals) clearTimeout(timer); render();
-  }, () => { clearTimeout(timer); fail("خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن."); });
+  }, () => { clearTimeout(timer); fail(L("خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.", "Could not read your data. Close the page and open it again.")); });
 }
+applyLang();
+welcome();
 start();
 </script>
 </body>

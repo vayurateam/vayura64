@@ -2,6 +2,7 @@
 /* Offline storage: the same small db/assets interface the app uses, kept on this phone in IndexedDB. */
 (() => {
   const COLLS = ["brands", "cars", "goals"];
+  const T = (faText, enText) => document.documentElement.lang === "en" ? enText : faText;
   const mem = { brands: new Map(), cars: new Map(), goals: new Map() }, subs = {}, blobs = new Map();
   window.localUrls = {};
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -73,8 +74,8 @@
         if (!url.startsWith("data:image/")) throw 0;
         photos.push([id, await (await fetch(url)).blob()]);
       }
-    } catch (e) { return alert("این فایل پشتیبان vayura64 نیست یا خراب شده."); }
-    if (!confirm("اطلاعات فعلی این گوشی پاک و با فایل پشتیبان جایگزین می‌شود. ادامه می‌دهی؟")) return;
+    } catch (e) { return alert(T("این فایل پشتیبان vayura64 نیست یا خراب شده.", "This is not a vayura64 backup file, or it is damaged.")); }
+    if (!confirm(T("اطلاعات فعلی این گوشی پاک و با فایل پشتیبان جایگزین می‌شود. ادامه می‌دهی؟", "The data on this phone will be erased and replaced with the backup. Continue?"))) return;
     try {
       await tx(["docs", "blobs"], t => {
         t.objectStore("docs").clear(); t.objectStore("blobs").clear();
@@ -82,22 +83,22 @@
         for (const [id, b] of photos) t.objectStore("blobs").put(b, id);
       });
       location.reload();
-    } catch (e) { alert("بازیابی انجام نشد. حافظه‌ی گوشی را بررسی کن."); }
+    } catch (e) { alert(T("بازیابی انجام نشد. حافظه‌ی گوشی را بررسی کن.", "Restore failed. Check your phone's storage.")); }
   }
   let installEvent = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; const b = document.getElementById("installBtn"); if (b) b.hidden = false; });
   window.localInstall = () => {
-    const b = document.createElement("button"); b.textContent = "نصب برنامه"; b.id = "installBtn"; b.className = "primary"; b.style.cssText = "display:block;margin:16px auto 0"; b.hidden = !installEvent;
+    const b = document.createElement("button"); b.textContent = T("نصب برنامه", "Install app"); b.id = "installBtn"; b.className = "primary"; b.style.cssText = "display:block;margin:16px auto 0"; b.hidden = !installEvent;
     b.onclick = async () => { if (!installEvent) return; await installEvent.prompt(); installEvent = null; b.hidden = true; };
     return b;
   };
   window.localTools = () => {
     const box = document.createElement("div"); box.className = "panel row";
     const btn = (text, fn) => { const b = document.createElement("button"); b.textContent = text; b.onclick = fn; box.append(b); return b; };
-    btn("گرفتن فایل پشتیبان", () => backup().catch(() => alert("ساخت فایل پشتیبان انجام نشد.")));
+    btn(T("گرفتن فایل پشتیبان", "Save backup file"), () => backup().catch(() => alert(T("ساخت فایل پشتیبان انجام نشد.", "Could not create the backup file."))));
     const file = document.createElement("input"); file.type = "file"; file.accept = ".json,application/json"; file.hidden = true; file.id = "restoreFile";
     file.onchange = () => file.files[0] && restore(file.files[0]);
-    btn("بازیابی از پشتیبان", () => file.click()); box.append(file);
+    btn(T("بازیابی از پشتیبان", "Restore from backup"), () => file.click()); box.append(file);
     return box;
   };
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
