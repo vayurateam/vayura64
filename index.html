@@ -141,6 +141,9 @@ img.cropped{position:absolute!important;max-width:none!important;max-height:none
 .welcome .choices{display:flex;flex-direction:column;gap:12px;width:min(100%,280px)}
 .welcome .choices button{min-height:54px;font-size:1.15rem;font-weight:700}
 .langs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.hint{background:var(--sunk);border:1px dashed var(--line);border-radius:10px;padding:6px 12px;font-size:.88rem;margin-bottom:12px}
+.card.dragging{position:relative;z-index:20;pointer-events:none;opacity:.92;box-shadow:0 10px 28px rgba(0,0,0,.28);scale:1.05}
+#brandGrid .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 
 </head>
@@ -162,10 +165,11 @@ img.cropped{position:absolute!important;max-width:none!important;max-height:none
 <div id="layer"></div>
 
 <script src="local.js"></script>
+<script src="presets.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
-const S = { brands: [], cars: [], goals: [], loaded: {}, db: null, assets: null, route: "home", q: "", urls: {}, sort: "", sortOpen: false };
+const S = { brands: [], dbBrands: [], cars: [], goals: [], loaded: {}, db: null, assets: null, route: "home", q: "", urls: {}, sort: "", sortOpen: false, bsort: "default", bsortOpen: false };
 
 /* ---------- language: Persian or English ---------- */
 const saved = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
@@ -192,6 +196,48 @@ async function copyText(text, el) {
 }
 $("#tgCopy").onclick = () => copyText("@mzrbks", $("#tgLink"));
 S.sort = saved("vayura-sort") || "";
+S.bsort = ["alpha", "count", "popular", "default"].includes(saved("vayura-bsort")) ? saved("vayura-bsort") : "default";
+
+/* ---------- default brands (built in) and the owner's admin mode ---------- */
+const ADMIN_HASH = "09545f6e26fbeea56b3da101b80cb90a20d04a65251cd08679ae7178488e2e07";
+/* SHA-256, so the password itself is never written in the code */
+function sha256(str) {
+  const K = [], H = [];
+  const rr = (n, c) => (n >>> c) | (n << (32 - c));
+  let p = 2, k = 0;
+  const frac = x => (x - Math.floor(x)) * 4294967296 | 0;
+  for (; k < 64; p++) { let ok = true; for (let d = 2; d * d <= p; d++) if (p % d === 0) { ok = false; break; } if (ok) { if (k < 8) H[k] = frac(Math.pow(p, .5)); K[k++] = frac(Math.pow(p, 1 / 3)); } }
+  const bytes = [...new TextEncoder().encode(str)], bits = bytes.length * 8;
+  bytes.push(0x80); while (bytes.length % 64 !== 56) bytes.push(0);
+  for (let i = 7; i >= 0; i--) bytes.push(i > 3 ? 0 : (bits >>> (i * 8)) & 255);
+  for (let o = 0; o < bytes.length; o += 64) {
+    const w = []; for (let i = 0; i < 16; i++) w[i] = (bytes[o + i*4] << 24) | (bytes[o + i*4 + 1] << 16) | (bytes[o + i*4 + 2] << 8) | bytes[o + i*4 + 3];
+    for (let i = 16; i < 64; i++) { const a = w[i-15], b = w[i-2]; w[i] = (w[i-16] + (rr(a,7) ^ rr(a,18) ^ (a >>> 3)) + w[i-7] + (rr(b,17) ^ rr(b,19) ^ (b >>> 10))) | 0; }
+    let [a, b, c, d, e, f, g, hh] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (hh + (rr(e,6) ^ rr(e,11) ^ rr(e,25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0, t2 = ((rr(a,2) ^ rr(a,13) ^ rr(a,22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    [a, b, c, d, e, f, g, hh].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
+const PRESETS = window.PRESETS || [];
+const isAdmin = () => saved("vayura-admin") === "1";
+const isPreset = id => PRESETS.some(p => p.id === id);
+const popular = () => { try { return JSON.parse(saved("vayura-pop")) || {}; } catch (e) { return {}; } };
+const bump = id => { const p = popular(); p[id] = (p[id] || 0) + 1; keep("vayura-pop", JSON.stringify(p)); };
+/* Everyone sees the built-in brands in the owner's order. Brands added by older versions follow them.
+   In admin mode the owner's own stored copy (name, photo, order) wins, so edits show up and can be sent to Claude. */
+function effectiveBrands() {
+  const mine = new Map(S.dbBrands.map(b => [b.id, b])), admin = isAdmin();
+  const list = PRESETS.map((p, i) => ({ createdAt: i + 1, ...p, ...(admin && mine.get(p.id) ? mine.get(p.id) : {}), key: i }));
+  const names = new Set(PRESETS.map(p => norm(p.name)));
+  S.dbBrands.filter(b => !isPreset(b.id) && (admin || true) && !names.has(norm(b.name))).forEach((b, i) => list.push({ ...b, key: 1000 + i }));
+  if (admin) list.sort((a, b) => (typeof a.order === "number" ? a.order : a.key) - (typeof b.order === "number" ? b.order : b.key) || a.key - b.key);
+  return list;
+}
+const rebuildBrands = () => { S.brands = effectiveBrands(); };
 
 /* ---------- helpers ---------- */
 function h(tag, props, ...kids) {
@@ -216,7 +262,7 @@ const months = () => LANG === "en" ? MONTHS_EN : MONTHS;
 const CONDITIONS = [["", "نامشخص", "Unknown"], ["داخل بلیستر / جعبه", "داخل بلیستر / جعبه", "In blister / box"], ["باز شده", "باز شده", "Opened"]];
 const conditionText = v => { const c = CONDITIONS.find(c => c[0] === v); return c && v ? L(c[1], c[2]) : v; };
 const dateText = d => { if (!d) return ""; const [y,m,day] = d.split("/").map(Number); return [day ? fa(day) : "", m ? months()[m-1] : "", y ? fa(y) : ""].filter(Boolean).join(" "); };
-const src = id => S.urls[id] || (window.localUrls || {})[id] || "";
+const src = id => S.urls[id] || (/^brands-/.test(id) ? id : (window.localUrls || {})[id] || "");
 const brandName = id => (S.brands.find(b => b.id === id) || {}).name || L("بدون برند", "No brand");
 function toast(msg) { const t = h("div", { class: "toast", role: "status" }, msg); document.body.append(t); setTimeout(() => t.remove(), 4500); }
 function errText(e) {
@@ -278,7 +324,7 @@ function duplicates(item, skipId) {
 }
 
 /* ---------- navigation ---------- */
-function go(route) { closeLayer(); S.route = route; try { location.hash = route; } catch (e) {} render(); window.scrollTo(0,0); }
+function go(route) { closeLayer(); S.bsortOpen = false; if (route.startsWith("brand-")) bump(route.slice(6)); S.route = route; try { location.hash = route; } catch (e) {} render(); window.scrollTo(0,0); }
 window.addEventListener("hashchange", () => { const r = location.hash.slice(1) || "home"; if (r !== S.route) { closeLayer(); S.route = r; render(); } });
 const goHome = () => { S.q = ""; $("#q").value = ""; go("home"); };
 $("#tabHome").onclick = goHome;
@@ -343,6 +389,54 @@ function carCard(c, details) {
 const emptyBox = (text, label, fn) => h("div", { class: "empty" }, h("div", {}, text), label && h("button", { class: "primary", onclick: fn }, label));
 const head = (title, ...actions) => h("div", { class: "top" }, h("h1", { dir: "auto" }, title), h("div", { class: "row" }, actions));
 
+function brandSorter() {
+  const cur = BSORTS.find(s => s[0] === S.bsort);
+  return h("div", { class: "sort", id: "brandSort" },
+    h("button", { type: "button", id: "bsortBtn", "aria-expanded": String(S.bsortOpen), onclick: () => { S.bsortOpen = !S.bsortOpen; render(); } }, h("span", {}, L("نمایش بر اساس: " + cur[1], "Show by: " + cur[2])), h("span", { "aria-hidden": "true" }, S.bsortOpen ? "▴" : "▾")),
+    S.bsortOpen && h("div", { class: "options" }, BSORTS.map(([key, faLabel, enLabel]) => h("button", { type: "button", "aria-pressed": String(S.bsort === key), onclick: () => { S.bsort = key; S.bsortOpen = false; keep("vayura-bsort", key); render(); } }, L(faLabel, enLabel)))));
+}
+/* admin only: press and hold a brand, then drag it to a new place */
+let dragged = false;
+function enableDrag(grid) {
+  let timer, card = null, sx = 0, sy = 0, last = 0;
+  const cards = () => [...grid.querySelectorAll(".card[data-id]")];
+  const place = (x, y) => {
+    card.style.transform = ""; const r = card.getBoundingClientRect();
+    card.style.transform = "translate(" + (x - r.left - r.width / 2) + "px," + (y - r.top - r.height / 2) + "px)";
+  };
+  const move = (x, y) => {
+    const t = document.elementFromPoint(x, y), over = t && t.closest(".card[data-id]");
+    if (over && over !== card && grid.contains(over)) { const list = cards(); if (list.indexOf(card) < list.indexOf(over)) over.after(card); else over.before(card); }
+    place(x, y);
+    if (y < 90) window.scrollBy(0, -12); else if (y > innerHeight - 90) window.scrollBy(0, 12);
+  };
+  const begin = (x, y, c) => { sx = x; sy = y; timer = setTimeout(() => { card = c; c.classList.add("dragging"); if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) {} place(x, y); }, 420); };
+  const finish = async () => {
+    clearTimeout(timer); if (!card) return;
+    card.classList.remove("dragging"); card.style.transform = ""; card = null; dragged = true; setTimeout(() => { dragged = false; }, 500);
+    await saveOrder(cards().map(c => c.dataset.id));
+  };
+  grid.addEventListener("touchstart", e => { const c = e.target.closest(".card[data-id]"); if (c && e.touches.length === 1) { last = Date.now(); begin(e.touches[0].clientX, e.touches[0].clientY, c); } }, { passive: true });
+  grid.addEventListener("touchmove", e => { const t = e.touches[0]; if (!card) { if (Math.abs(t.clientX - sx) + Math.abs(t.clientY - sy) > 10) clearTimeout(timer); return; } e.preventDefault(); move(t.clientX, t.clientY); }, { passive: false });
+  grid.addEventListener("touchend", finish); grid.addEventListener("touchcancel", finish);
+  grid.addEventListener("mousedown", e => { const c = e.target.closest(".card[data-id]"); if (c && e.button === 0 && Date.now() - last > 800) begin(e.clientX, e.clientY, c); });
+  document.addEventListener("mousemove", e => { if (card && !("ontouchstart" in window && Date.now() - last < 800)) move(e.clientX, e.clientY); else if (timer && !card && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 10) clearTimeout(timer); });
+  document.addEventListener("mouseup", () => { if (card) finish(); else clearTimeout(timer); });
+  grid.addEventListener("click", e => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+async function saveOrder(ids) {
+  const mine = new Map(S.dbBrands.map(b => [b.id, b]));
+  S.saving = true;
+  try {
+    for (let i = 0; i < ids.length; i++) {
+      const b = S.brands.find(x => x.id === ids[i]), raw = mine.get(ids[i]);
+      if (!b || (raw && raw.order === i)) continue;
+      const data = raw ? (({ id, ...rest }) => rest)(raw) : { name: b.name, createdAt: b.createdAt || i + 1 };
+      data.order = i; await S.db.doc("brands/" + ids[i]).set(data);
+    }
+  } catch (e) { toast(errText(e)); }
+  S.saving = false; render();
+}
 function viewHome() {
   if (S.q.trim()) {
     const r = search(S.q);
@@ -351,16 +445,29 @@ function viewHome() {
   }
   const spent = S.cars.reduce((t,c) => t + (c.price || 0), 0);
   return [
-    h("div", { class: "top" }, h("div", { class: "row" }, h("button", { onclick: () => brandForm() }, L("برند جدید", "New brand")), h("button", { class: "primary", onclick: () => carForm() }, L("افزودن ماشین", "Add car")))),
+    h("div", { class: "top" }, h("div", { class: "row" }, isAdmin() && h("button", { onclick: () => brandForm() }, L("برند جدید", "New brand")), h("button", { class: "primary", onclick: () => carForm() }, L("افزودن ماشین", "Add car")))),
     h("div", { class: "stats" }, h("span", {}, L("ماشین‌ها: ", "Cars: "), h("b", {}, fa(S.cars.length))), h("span", {}, L("برندها: ", "Brands: "), h("b", {}, fa(S.brands.length))), h("span", {}, L("جمع خرید: ", "Total spent: "), h("b", {}, money(spent)))),
-    S.brands.length ? h("div", { class: "grid" }, S.brands.map(b => {
+    S.brands.length > 1 && brandSorter(),
+    S.brands.length && isAdmin() && S.bsort === "default" && h("div", { class: "hint" }, L("حالت مدیریت: روی یک برند نگه دار و بکش تا جابه‌جا شود.", "Admin mode: press and hold a brand, then drag to move it.")),
+    S.brands.length ? h("div", { class: "grid", id: "brandGrid" }, sortedBrands().map(b => {
       const mine = S.cars.filter(c => c.brandId === b.id), cover = mine.find(c => (c.photos || []).length);
-      return h("button", { class: "card", onclick: () => go("brand-" + b.id) }, h("span", { class: "slot" }),
+      return h("button", { class: "card", "data-id": b.id, onclick: () => go("brand-" + b.id) }, h("span", { class: "slot" }),
         b.photo ? pic(b.photo, b.name, null, "brandpic", b.crop) : pic(cover && cover.photos[0], b.name, h("span", { class: "initial" }, [...b.name][0].toUpperCase()), null, cover && cropOf(cover, cover.photos[0])),
         h("div", { class: "meta" }, h("strong", { dir: "auto" }, b.name), h("small", {}, fa(mine.length) + L(" ماشین", " " + many(mine.length, "car")))));
-    })) : emptyBox(L("هنوز برندی ثبت نشده. اولین برند کلکسیونت را اضافه کن.", "No brands yet. Add the first brand of your collection."), L("افزودن برند", "Add brand"), () => brandForm()),
+    })) : emptyBox(L("هنوز برندی ثبت نشده.", "No brands yet."), isAdmin() && L("افزودن برند", "Add brand"), isAdmin() && (() => brandForm())),
     window.localInstall && window.localInstall()
   ];
+}
+const BSORTS = [["alpha", "حروف الفبا", "Alphabetical"], ["count", "تعداد ماکت‌ها", "Number of models"], ["popular", "محبوبیت", "Popularity"], ["default", "پیش‌فرض", "Default"]];
+function sortedBrands() {
+  const list = [...S.brands], n = b => S.cars.filter(c => c.brandId === b.id).length, pop = popular(), at = b => S.brands.indexOf(b);
+  const abc = new Intl.Collator(LANG === "en" ? ["en", "fa"] : ["fa", "en"], { numeric: true, sensitivity: "base" });
+  /* each script keeps its own alphabet: the current language's letters first */
+  const arabic = b => /[\u0600-\u06ff]/.test(b.name) ? 1 : 0, own = b => LANG === "en" ? arabic(b) : 1 - arabic(b);
+  if (S.bsort === "alpha") list.sort((a, b) => own(a) - own(b) || abc.compare(a.name, b.name));
+  if (S.bsort === "count") list.sort((a, b) => n(b) - n(a) || at(a) - at(b));
+  if (S.bsort === "popular") list.sort((a, b) => (pop[b.id] || 0) - (pop[a.id] || 0) || at(a) - at(b));
+  return list;
 }
 const SORTS = [["cheap", "ارزان‌ترین به گران‌ترین", "Price: low to high"], ["costly", "گران‌ترین به ارزان‌ترین", "Price: high to low"], ["name", "بر اساس حروف الفبا", "Alphabetical"], ["color", "بر اساس رنگ‌بندی", "By color"]];
 function sortedCars(how) {
@@ -395,11 +502,19 @@ function viewChannels() {
     return h("div", { class: "panel row", style: "justify-content:space-between" }, h("div", {}, h("strong", { dir: "auto" }, L(ch.title, ch.titleEn || ch.title)), h("div", {}, ch.kind ? (ch.kind === "channel" ? L("کانال", "Channel") : L("گپ", "Group")) + " · " : "", link)), h("button", { onclick: () => copyText("@" + ch.id, link) }, L("کپی", "Copy")));
   }) : emptyBox(L("به‌زودی گپ‌ها و کانال‌ها اینجا معرفی می‌شوند.", "Groups and channels will be listed here soon."))];
 }
+function adminBox() {
+  if (isAdmin()) return [h("div", {}, L("مدیریت", "Admin")), h("div", { class: "panel row", style: "margin:0 0 20px;justify-content:space-between" }, h("span", {}, L("حالت مدیریت فعال است.", "Admin mode is on.")),
+    h("button", { type: "button", id: "adminOff", onclick: () => { keep("vayura-admin", "0"); rebuildBrands(); render(); } }, L("خروج از حالت مدیریت", "Leave admin mode")))];
+  const pass = h("input", { type: "password", id: "adminPass", autocomplete: "off", "aria-label": L("رمز مدیریت", "Admin password"), dir: "ltr" }), err = h("div", { class: "error", role: "alert" });
+  const open = e => { e.preventDefault(); if (sha256("vayura64:" + pass.value) !== ADMIN_HASH) return void (err.textContent = L("رمز درست نیست.", "Wrong password.")); keep("vayura-admin", "1"); rebuildBrands(); render(); };
+  return [h("div", {}, L("مدیریت", "Admin")), h("form", { class: "panel row", style: "margin:0 0 20px", onsubmit: open }, pass, h("button", { type: "submit", id: "adminOn" }, L("باز کردن", "Unlock")), err)];
+}
 function viewTools() {
   const off = text => h("button", { type: "button", disabled: true }, text);
   const lang = (code, text) => h("button", { type: "button", lang: code, "aria-pressed": String(LANG === code), onclick: () => setLang(code) }, text);
   return [head(L("تنظیمات فنی", "Technical settings")),
     h("div", {}, "زبان / Language"), h("div", { class: "panel row langs", style: "margin:0 0 20px" }, lang("fa", "فارسی"), lang("en", "English")),
+    adminBox(),
     h("div", {}, L("پشتیبان‌گیری و بازیابی کلکسیون", "Back up and restore your collection")),
     window.localTools ? window.localTools() : [h("div", { class: "panel row" }, off(L("گرفتن فایل پشتیبان", "Save backup file")), off(L("بازیابی از پشتیبان", "Restore from backup"))), h("div", { class: "warn", style: "margin-top:12px" }, L("این دو دکمه در نسخه‌ی نصبی (لینک GitHub) فعال هستند.", "These two buttons work in the installed version (GitHub link)."))]];
 }
@@ -410,8 +525,8 @@ function viewBrand(id) {
   const used = mine.length || S.goals.some(g => g.brandId === id);
   return [h("button", { class: "link", onclick: () => go("home") }, L("→ همه‌ی برندها", "← All brands")),
     b.photo && pic(b.photo, b.name, null, "brandpic banner", b.crop),
-    head(b.name, h("button", { onclick: () => brandForm(b) }, b.photo ? L("ویرایش نام و عکس", "Edit name and photo") : L("افزودن عکس برند", "Add brand photo")),
-      !used && h("button", { class: "danger", onclick: () => confirmBox(L("برند «" + b.name + "» حذف شود؟", "Delete the brand “" + b.name + "”?"), async () => { await S.db.doc("brands/" + id).delete(); if (b.photo) await dropPhotos([b.photo], id); go("home"); }) }, L("حذف برند", "Delete brand")),
+    head(b.name, isAdmin() && h("button", { onclick: () => brandForm(b) }, b.photo ? L("ویرایش نام و عکس", "Edit name and photo") : L("افزودن عکس برند", "Add brand photo")),
+      isAdmin() && !used && !isPreset(id) && h("button", { class: "danger", onclick: () => confirmBox(L("برند «" + b.name + "» حذف شود؟", "Delete the brand “" + b.name + "”?"), async () => { await S.db.doc("brands/" + id).delete(); if (b.photo) await dropPhotos([b.photo], id); go("home"); }) }, L("حذف برند", "Delete brand")),
       h("button", { class: "primary", onclick: () => carForm({ brandId: id }) }, L("افزودن ماشین", "Add car"))),
     mine.length ? h("div", { class: "grid" }, mine.map(c => carCard(c))) : emptyBox(L("هنوز ماشینی از این برند ثبت نکرده‌ای.", "No cars of this brand yet."), L("افزودن اولین ماشین", "Add the first car"), () => carForm({ brandId: id }))];
 }
@@ -460,6 +575,7 @@ function render() {
   const old = $(".gallery"), pos = old ? old.scrollLeft : 0;
   $("#main").replaceChildren(...view.flat(Infinity).filter(Boolean));
   if (old && $(".gallery")) $(".gallery").scrollLeft = pos;
+  const bg = $("#brandGrid"); if (bg && isAdmin() && S.bsort === "default") enableDrag(bg);
   $("#tabHome").setAttribute("aria-current", ["home", "brand", "car"].includes(kind) ? "page" : "false");
   $("#tabGoals").setAttribute("aria-current", kind === "goals" ? "page" : "false");
 }
@@ -527,7 +643,7 @@ function cropEditor(url, crop, done, whole, closed) {
 const input = (id, value, extra) => h("input", { id, value: value == null ? "" : String(value), dir: "auto", maxlength: "120", ...extra });
 const field = (label, el) => h("label", {}, label, el);
 function brandSelect(value, optional) {
-  const sel = h("select", { id: "f-brand" }, h("option", { value: "" }, optional ? L("فرقی ندارد", "Any brand") : L("انتخاب برند", "Choose a brand")), S.brands.map(b => h("option", { value: b.id }, b.name)), h("option", { value: "+" }, L("+ برند جدید…", "+ New brand…")));
+  const sel = h("select", { id: "f-brand" }, h("option", { value: "" }, optional ? L("فرقی ندارد", "Any brand") : L("انتخاب برند", "Choose a brand")), S.brands.map(b => h("option", { value: b.id }, b.name)), isAdmin() && h("option", { value: "+" }, L("+ برند جدید…", "+ New brand…")));
   sel.value = S.brands.some(b => b.id === value) ? value : "";
   const name = input("f-newbrand", "", { placeholder: L("نام برند جدید", "New brand name"), hidden: true, "aria-label": L("نام برند جدید", "New brand name") });
   sel.onchange = () => { name.hidden = sel.value !== "+"; };
@@ -567,9 +683,10 @@ function brandForm(b) {
       if (photo && !photo.id) { btn.textContent = L("آپلود عکس…", "Uploading photo…"); const r = await S.assets.upload(photo.blob, { type: "image/jpeg" }); photo.id = r.id; S.urls[r.id] = r.url; }
       const ref = b ? S.db.doc("brands/" + b.id) : S.db.collection("brands").doc();
       const data = { name: n, createdAt: b ? b.createdAt : Date.now() };
+      if (b && typeof b.order === "number") data.order = b.order;
       if (photo) { data.photo = photo.id; if (photo.crop) data.crop = photo.crop; }
       await ref.set(data); busy = false; closeLayer();
-      if (b && b.photo && b.photo !== data.photo) dropPhotos([b.photo], b.id);
+      if (b && b.photo && b.photo !== data.photo && !/^brands-/.test(b.photo)) dropPhotos([b.photo], b.id);
     } catch (x) { busy = false; btn.disabled = false; btn.textContent = label; err.textContent = errText(x); }
   } }, field(L("نام برند", "Brand name"), name),
     h("div", { class: "field" }, L("عکس برند (اختیاری)", "Brand photo (optional)"), S.assets ? h("label", { class: "filebtn" }, L("انتخاب عکس برند", "Choose brand photo"), file) : h("div", { class: "warn" }, L("در این نما آپلود عکس در دسترس نیست.", "Photo upload isn't available in this view.")), preview),
@@ -723,10 +840,12 @@ async function start() {
   S.db = db; S.assets = assets; S.route = location.hash.slice(1) || "home";
   const timer = setTimeout(() => { if (!(S.loaded.brands && S.loaded.cars && S.loaded.goals)) fail(L("هنوز به اطلاعات دسترسی نیست. اینترنت را بررسی کن؛ با وصل شدن نمایش داده می‌شود.", "Your data isn't reachable yet. Check your internet; it will appear once connected.")); }, 10000);
   for (const key of ["brands","cars","goals"]) db.collection(key).onSnapshot(snap => {
-    S[key] = snap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a,b) => key === "brands" ? a.createdAt - b.createdAt : b.createdAt - a.createdAt);
-    S.loaded[key] = true; if (S.loaded.brands && S.loaded.cars && S.loaded.goals) clearTimeout(timer); render();
+    const rows = snap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a,b) => key === "brands" ? a.createdAt - b.createdAt : b.createdAt - a.createdAt);
+    if (key === "brands") { S.dbBrands = rows; rebuildBrands(); } else S[key] = rows;
+    S.loaded[key] = true; if (S.loaded.brands && S.loaded.cars && S.loaded.goals) clearTimeout(timer); if (!S.saving) render();
   }, () => { clearTimeout(timer); fail(L("خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.", "Could not read your data. Close the page and open it again.")); });
 }
+rebuildBrands();
 applyLang();
 welcome();
 start();

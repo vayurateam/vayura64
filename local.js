@@ -43,11 +43,6 @@
     idb = await open();
     for (const [k, v] of await readAll("docs")) { const [c, id] = k.split("/"); if (mem[c]) mem[c].set(id, v); }
     for (const [k, v] of await readAll("blobs")) remember(k, v);
-    if (!(await readAll("meta")).length) {
-      const first = [["hotwheels", "Hot Wheels"], ["matchbox", "Matchbox"], ["minigt", "Mini GT"]];
-      await tx(["docs", "meta"], t => { first.forEach(([id, name], i) => t.objectStore("docs").put({ name, createdAt: i + 1 }, "brands/" + id)); t.objectStore("meta").put(true, "seeded"); });
-      first.forEach(([id, name], i) => mem.brands.set(id, { name, createdAt: i + 1 }));
-    }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   })();
   window.claude = { use: async name => { try { await ready; } catch (e) { return null; } return name === "db" ? db : assets; } };
