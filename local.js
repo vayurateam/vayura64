@@ -57,7 +57,7 @@
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
     a.download = "vayura64-backup-" + new Date().toISOString().slice(0, 10) + ".json";
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    document.body.append(a); a.click(); a.remove(); try { localStorage.setItem("vayura-lastbackup", String(Date.now())); localStorage.removeItem("vayura-snooze"); } catch (e) {} setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
   async function restore(file) {
     let data, photos;

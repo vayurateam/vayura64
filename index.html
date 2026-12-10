@@ -130,11 +130,11 @@ img.cropped{position:absolute!important;max-width:none!important;max-height:none
 .options button[aria-pressed="true"]{background:var(--sunk);color:var(--accent);font-weight:700}
 .colorhead{display:flex;align-items:center;gap:8px;margin:18px 0 10px}
 .swatch{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid var(--muted);flex:none}
-.foot{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:28px;font-size:.9rem}
-.contact{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:4px;padding-inline-start:14px;padding-inline-end:6px}
-.contact svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-.contact a{color:var(--accent);direction:ltr;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
-.contact button{min-height:32px;padding:0 10px;font-size:.8rem;border-radius:20px}
+.words p{margin:0 0 14px;line-height:1.9}
+.words .closing{margin:6px 0 0;font-weight:700;text-align:center}
+.support{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.support .open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none}
+.support .id{font-size:1.25rem;font-weight:700;color:var(--accent);direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;text-decoration:none}
 .welcome{position:fixed;inset:0;z-index:60;overflow-y:auto;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:32px;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
 .welcome .splash{padding:0}
 .welcome p{margin:0;font-weight:700}
@@ -156,7 +156,6 @@ img.cropped{position:absolute!important;max-width:none!important;max-height:none
   </header>
   <div class="search" id="searchBox" hidden><input id="q" type="search" placeholder="جست‌وجو: سوپرا یا Supra" aria-label="جست‌وجو در کلکسیون" autocomplete="off"></div>
   <main id="main"><div class="splash" role="img" aria-label="vayura64"><span class="mark"></span><span class="word"></span><b>64</b></div></main>
-  <footer class="foot"><span class="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span id="tgLabel">تلگرام:</span><a id="tgLink" href="https://t.me/mzrbks" target="_blank" rel="noopener">@mzrbks</a><button type="button" id="tgCopy">کپی</button></span></footer>
 </div>
 <nav class="tabs" id="tabs" aria-label="بخش‌ها">
   <button id="tabHome">کلکسیون</button>
@@ -194,8 +193,8 @@ async function copyText(text, el) {
   try { await navigator.clipboard.writeText(text); toast(L("کپی شد: ", "Copied: ") + "\u2066" + text + "\u2069"); }
   catch (e) { const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(L("متن انتخاب شد؛ از منوی گوشی «کپی» را بزن.", "Text selected. Tap Copy in your phone's menu.")); }
 }
-$("#tgCopy").onclick = () => copyText("@mzrbks", $("#tgLink"));
 S.sort = saved("vayura-sort") || "";
+if (!saved("vayura-first")) keep("vayura-first", String(Date.now()));
 S.bsort = ["alpha", "count", "popular", "default"].includes(saved("vayura-bsort")) ? saved("vayura-bsort") : "default";
 
 /* ---------- default brands (built in) and the owner's admin mode ---------- */
@@ -335,7 +334,7 @@ function openMenu() {
   const item = (text, route) => h("button", { type: "button", "aria-current": S.route === route ? "page" : null, onclick: route === "home" ? goHome : () => { S.sortOpen = false; go(route); } }, text);
   const wrap = h("div", { class: "drawerwrap", onclick: e => { if (e.target === wrap) closeLayer(); } },
     h("nav", { class: "drawer", "aria-label": L("فهرست", "Menu") }, h("div", { class: "top" }, h("h2", {}, L("فهرست", "Menu")), h("button", { type: "button", onclick: closeLayer }, L("بستن", "Close"))),
-      item(L("صفحه اصلی", "Home"), "home"), item(L("همه‌ی ماکت‌ها", "All models"), "all"), item(L("معرفی گپ و کانال", "Groups and channels"), "channels"), item(L("تنظیمات فنی", "Technical settings"), "tools")));
+      item(L("صفحه اصلی", "Home"), "home"), item(L("همه‌ی ماکت‌ها", "All models"), "all"), item(L("معرفی گپ و کانال", "Groups and channels"), "channels"), item(L("چند کلام با شما", "A few words"), "words"), item(L("ارتباط با ادمین", "Contact admin"), "contact"), item(L("تنظیمات فنی", "Technical settings"), "tools")));
   $("#layer").replaceChildren(wrap);
 }
 $("#tabGoals").onclick = () => go("goals");
@@ -347,8 +346,6 @@ function applyLang() {
   $("#brandBar").setAttribute("aria-label", L("vayura64، رفتن به صفحه‌ی اصلی", "vayura64, go to the home page"));
   $("#q").placeholder = L("جست‌وجو: سوپرا یا Supra", "Search: Supra or سوپرا");
   $("#q").setAttribute("aria-label", L("جست‌وجو در کلکسیون", "Search the collection"));
-  $("#tgLabel").textContent = L("تلگرام:", "Telegram:");
-  $("#tgCopy").textContent = L("کپی", "Copy");
   $("#tabs").setAttribute("aria-label", L("بخش‌ها", "Sections"));
   $("#tabHome").textContent = L("کلکسیون", "Collection");
   $("#tabGoals").textContent = L("اهداف", "Goals");
@@ -389,6 +386,16 @@ function carCard(c, details) {
 const emptyBox = (text, label, fn) => h("div", { class: "empty" }, h("div", {}, text), label && h("button", { class: "primary", onclick: fn }, label));
 const head = (title, ...actions) => h("div", { class: "top" }, h("h1", { dir: "auto" }, title), h("div", { class: "row" }, actions));
 
+/* gentle reminder to save a backup file; only in the installed version, and only once there is something to lose */
+const DAY = 864e5;
+function backupNote() {
+  if (!window.localTools || !S.cars.length) return null;
+  const now = Date.now(), first = Number(saved("vayura-first")) || now, last = Number(saved("vayura-lastbackup")) || 0, snooze = Number(saved("vayura-snooze")) || 0;
+  if (now - Math.max(first, last) < 14 * DAY || now < snooze) return null;
+  return h("div", { class: "warn", style: "margin-bottom:12px" }, L("مدتی است فایل پشتیبان نگرفته‌ای. برای اینکه ماشین‌هایت از بین نروند، یکی بگیر.", "It has been a while since your last backup. Save one so your cars are safe."),
+    h("button", { type: "button", id: "backupNow", onclick: () => go("tools") }, L("گرفتن پشتیبان", "Back up now")),
+    h("button", { type: "button", id: "backupLater", onclick: () => { keep("vayura-snooze", String(Date.now() + 7 * DAY)); render(); } }, L("بعداً", "Later")));
+}
 function brandSorter() {
   const cur = BSORTS.find(s => s[0] === S.bsort);
   return h("div", { class: "sort", id: "brandSort" },
@@ -447,6 +454,7 @@ function viewHome() {
   return [
     h("div", { class: "top" }, h("div", { class: "row" }, isAdmin() && h("button", { onclick: () => brandForm() }, L("برند جدید", "New brand")), h("button", { class: "primary", onclick: () => carForm() }, L("افزودن ماشین", "Add car")))),
     h("div", { class: "stats" }, h("span", {}, L("ماشین‌ها: ", "Cars: "), h("b", {}, fa(S.cars.length))), h("span", {}, L("برندها: ", "Brands: "), h("b", {}, fa(S.brands.length))), h("span", {}, L("جمع خرید: ", "Total spent: "), h("b", {}, money(spent)))),
+    backupNote(),
     S.brands.length > 1 && brandSorter(),
     S.brands.length && isAdmin() && S.bsort === "default" && h("div", { class: "hint" }, L("حالت مدیریت: روی یک برند نگه دار و بکش تا جابه‌جا شود.", "Admin mode: press and hold a brand, then drag to move it.")),
     S.brands.length ? h("div", { class: "grid", id: "brandGrid" }, sortedBrands().map(b => {
@@ -502,6 +510,31 @@ function viewChannels() {
     return h("div", { class: "panel row", style: "justify-content:space-between" }, h("div", {}, h("strong", { dir: "auto" }, L(ch.title, ch.titleEn || ch.title)), h("div", {}, ch.kind ? (ch.kind === "channel" ? L("کانال", "Channel") : L("گپ", "Group")) + " · " : "", link)), h("button", { onclick: () => copyText("@" + ch.id, link) }, L("کپی", "Copy")));
   }) : emptyBox(L("به‌زودی گپ‌ها و کانال‌ها اینجا معرفی می‌شوند.", "Groups and channels will be listed here soon."))];
 }
+const WORDS = [
+  ["اگه برند خاصی مدنظرتونه که جزو لیست نیست ، همین حالا به گروه وایورا اطلاع بده تا توی آپدیت بعدی ، برند مورد نظرتو داشته باشی",
+   "If there is a particular brand you have in mind that is not on the list, tell the Vayura group right now, so your brand can be included in the next update."],
+  ["راستی وایورا ۶۴ با هدف مرتب سازی کلکسیون ۱:۶۴ ساخته شده ولی اگه کالکتور مقیاس های دیگه هستی که سازندش جزو این لیست نیست ، بهمون بگو تا تو هم بتونی از برنامه به خوبی استفاده کنی",
+   "By the way, Vayura 64 was built to organize 1:64 collections. But if you collect other scales and your manufacturer is not on this list, let us know so you can use the app well too."],
+  ["صاحب کانال یا گروهی هستی ؟ اگه مایلی با ما به اشتراک بذار  تا بتونیم با همدیگه همکاری داشته باشیم",
+   "Do you own a channel or group? If you like, share it with us so we can work together."],
+  ["وایورا تو قسمت فهرست بخشی داره به اسم معرفی گپ و کانال. این بخش دقیقا همونجاییه که توش گروه های تلگرامی رو معرفی میکنیم و میتونید با بقیه کالکتور ها در ارتباط باشید. گروه و کانال های خرید و فروش هم معرفی میکنیم و میتونید با خیال راحت کلکسیون خودتونو گسترش بدید.",
+   "In the menu, Vayura has a section called Groups and channels. This is exactly where we introduce Telegram groups, so you can connect with other collectors. We also introduce buying and selling groups and channels, so you can expand your collection with peace of mind."],
+  ["نظر یا پیشنهاد و حتی انتقادی هم اگه داری نسبت به برنامه ، با ادمین ارتباط بگیر",
+   "If you have an opinion, a suggestion or even a criticism about the app, get in touch with the admin."]
+];
+function viewWords() {
+  return [head(L("چند کلام با شما", "A few words")), h("div", { class: "panel words" }, WORDS.map(([fa, en]) => h("p", { dir: "auto" }, L(fa, en))),
+    h("p", { class: "closing", dir: "auto" }, L("وایورا همون چیزیه که هر ماکت بازی بهش نیاز داره ❤️", "Vayura is what every model-car lover needs ❤️"))),
+    h("div", { class: "row", style: "margin-top:12px" }, h("button", { type: "button", id: "wordsContact", onclick: () => go("contact") }, L("ارتباط با ادمین", "Contact admin")), h("button", { type: "button", onclick: () => go("channels") }, L("معرفی گپ و کانال", "Groups and channels")))];
+}
+const SUPPORT_ID = "Vayuragroup_support";
+function viewContact() {
+  const id = h("a", { class: "id", href: "https://t.me/" + SUPPORT_ID, target: "_blank", rel: "noopener" }, "@" + SUPPORT_ID);
+  return [head(L("ارتباط با ادمین", "Contact admin")), h("div", { class: "panel support" },
+    h("div", {}, L("سؤال، مشکل یا پیشنهادی داری؟ در تلگرام به ادمین پیام بده:", "Have a question, a problem or a suggestion? Message the admin on Telegram:")), id,
+    h("div", { class: "row", style: "justify-content:center" }, h("button", { type: "button", id: "supportCopy", onclick: () => copyText("@" + SUPPORT_ID, id) }, L("کپی آیدی", "Copy ID")),
+      h("a", { class: "open", href: "https://t.me/" + SUPPORT_ID, target: "_blank", rel: "noopener" }, L("باز کردن در تلگرام", "Open in Telegram"))))];
+}
 function adminBox() {
   if (isAdmin()) return [h("div", {}, L("مدیریت", "Admin")), h("div", { class: "panel row", style: "margin:0 0 20px;justify-content:space-between" }, h("span", {}, L("حالت مدیریت فعال است.", "Admin mode is on.")),
     h("button", { type: "button", id: "adminOff", onclick: () => { keep("vayura-admin", "0"); rebuildBrands(); render(); } }, L("خروج از حالت مدیریت", "Leave admin mode")))];
@@ -518,6 +551,7 @@ function viewTools() {
     h("div", {}, L("پشتیبان‌گیری و بازیابی کلکسیون", "Back up and restore your collection")),
     window.localTools ? window.localTools() : [h("div", { class: "panel row" }, off(L("گرفتن فایل پشتیبان", "Save backup file")), off(L("بازیابی از پشتیبان", "Restore from backup"))), h("div", { class: "warn", style: "margin-top:12px" }, L("این دو دکمه در نسخه‌ی نصبی (لینک GitHub) فعال هستند.", "These two buttons work in the installed version (GitHub link)."))]];
 }
+const UNCATEGORISED = "mxgdcc3lx54k210d";
 function viewBrand(id) {
   const b = S.brands.find(x => x.id === id);
   if (!b) return [emptyBox(L("این برند پیدا نشد.", "Brand not found."), L("بازگشت", "Back"), () => go("home"))];
@@ -528,6 +562,7 @@ function viewBrand(id) {
     head(b.name, isAdmin() && h("button", { onclick: () => brandForm(b) }, b.photo ? L("ویرایش نام و عکس", "Edit name and photo") : L("افزودن عکس برند", "Add brand photo")),
       isAdmin() && !used && !isPreset(id) && h("button", { class: "danger", onclick: () => confirmBox(L("برند «" + b.name + "» حذف شود؟", "Delete the brand “" + b.name + "”?"), async () => { await S.db.doc("brands/" + id).delete(); if (b.photo) await dropPhotos([b.photo], id); go("home"); }) }, L("حذف برند", "Delete brand")),
       h("button", { class: "primary", onclick: () => carForm({ brandId: id }) }, L("افزودن ماشین", "Add car"))),
+    id === UNCATEGORISED && h("div", { class: "hint", dir: "auto" }, L("اینجا برندهای ناشناخته رو قرار بدید", "Place unknown brands here")),
     mine.length ? h("div", { class: "grid" }, mine.map(c => carCard(c))) : emptyBox(L("هنوز ماشینی از این برند ثبت نکرده‌ای.", "No cars of this brand yet."), L("افزودن اولین ماشین", "Add the first car"), () => carForm({ brandId: id }))];
 }
 function viewCar(id) {
@@ -571,7 +606,7 @@ function render() {
   if (!S.db || !(S.loaded.brands && S.loaded.cars && S.loaded.goals)) return;
   const r = S.route, i = r.indexOf("-"), kind = i < 0 ? r : r.slice(0,i), id = r.slice(i+1);
   $("#searchBox").hidden = kind !== "home";
-  const view = kind === "all" ? viewAll() : kind === "channels" ? viewChannels() : kind === "tools" ? viewTools() : kind === "goals" ? viewGoals() : kind === "brand" ? viewBrand(id) : kind === "car" ? viewCar(id) : viewHome();
+  const view = kind === "all" ? viewAll() : kind === "channels" ? viewChannels() : kind === "contact" ? viewContact() : kind === "words" ? viewWords() : kind === "tools" ? viewTools() : kind === "goals" ? viewGoals() : kind === "brand" ? viewBrand(id) : kind === "car" ? viewCar(id) : viewHome();
   const old = $(".gallery"), pos = old ? old.scrollLeft : 0;
   $("#main").replaceChildren(...view.flat(Infinity).filter(Boolean));
   if (old && $(".gallery")) $(".gallery").scrollLeft = pos;
@@ -845,6 +880,22 @@ async function start() {
     S.loaded[key] = true; if (S.loaded.brands && S.loaded.cars && S.loaded.goals) clearTimeout(timer); if (!S.saving) render();
   }, () => { clearTimeout(timer); fail(L("خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.", "Could not read your data. Close the page and open it again.")); });
 }
+/* Back button: the first press on the first screen shows a message, a second press within 2.5 seconds leaves. */
+function exitGuard() {
+  const installed = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || document.referrer.startsWith("android-app://");
+  if (!installed || !window.history || !history.pushState) return;
+  let armed = false, timer;
+  try { history.replaceState({ root: true }, ""); history.pushState({ guard: true }, ""); } catch (e) { return; }
+  window.addEventListener("popstate", e => {
+    if (!(e.state && e.state.root)) return;
+    if ($("#layer").childElementCount) { closeLayer(); history.pushState({ guard: true }, ""); return; }
+    if (armed) { clearTimeout(timer); history.back(); return; }
+    armed = true; history.pushState({ guard: true }, "");
+    toast(L("برای خروج، یک بار دیگر دکمه‌ی برگشت را بزن", "Press back again to exit"));
+    timer = setTimeout(() => { armed = false; }, 2500);
+  });
+}
+exitGuard();
 rebuildBrands();
 applyLang();
 welcome();
